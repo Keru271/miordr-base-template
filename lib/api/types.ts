@@ -37,6 +37,7 @@ export interface ThemeConfig {
   customCss?: string | null;
   customJs?: string | null;
   reviewsEnabled?: boolean | null;
+  storefrontAiEnabled?: boolean | null;
 }
 
 export interface Product {
@@ -184,4 +185,69 @@ export interface FilterFacetsResponse {
   categories: { id: string; name: string; count: number }[];
   priceRange: { min: number; max: number };
   brands: { id: string; name: string; count: number }[];
+}
+
+export interface CodInfo {
+  enabled: boolean;
+  eligible: boolean;
+  fee: number;
+  minLimit: number;
+  maxLimit: number;
+  reason?: string;
+}
+
+export interface CheckoutSummary {
+  subtotal: number;
+  discountSavings: number;
+  discountedSubtotal: number;
+  appliedCoupon: string | null;
+  appliedDiscountId?: string | null;
+  taxRate: number;
+  taxAmount: number;
+  shippingFee: number;
+  codFee?: number;
+  cod?: CodInfo;
+  grandTotal: number;
+  giftCardDeduction?: number;
+  appliedGiftCard?: string | null;
+  finalPayable?: number;
+  currency: string;
+  stockValid?: boolean;
+  stockMessage?: string;
+}
+
+export interface PaymentGatewaysConfig {
+  razorpay?: {
+    enabled: boolean;
+    isPrimary?: boolean;
+    keyId: string | null;
+    testMode: boolean;
+    supportedMethods: string[];
+    supportedCurrencies: string[];
+  };
+  paypal?: {
+    enabled: boolean;
+    isPrimary?: boolean;
+    clientId: string | null;
+    mode: string;
+    testMode: boolean;
+    supportedMethods: string[];
+    supportedCurrencies: string[];
+  };
+  cod?: {
+    enabled: boolean;
+    minOrderAmount: number;
+    maxOrderAmount: number;
+    fee: number;
+    supportedCountries: string[];
+  };
+}
+
+export interface PaymentMethodsResponse {
+  country: string;
+  currency: string;
+  isDomesticIndia: boolean;
+  primaryGateway?: string;
+  recommendedGateway: string;
+  gateways: PaymentGatewaysConfig;
 }

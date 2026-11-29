@@ -6,6 +6,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { MenuProvider } from '@/context/MenuContext';
+import { StorefrontAiAssistant } from '@/components/ai/StorefrontAiAssistant';
 import { getTheme } from '@/lib/api/theme';
 import { getMenu } from '@/lib/api/catalog';
 
@@ -20,10 +21,17 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = theme.seoSiteTitle || theme.storeName || 'Store';
   const description = theme.seoMetaDescription || `Shop at ${title}`;
   const ogImage = theme.seoOgImage || theme.logo || undefined;
+  const faviconUrl = theme.favicon || '/favicon.ico';
   return {
     title: { default: title, template: `%s | ${title}` },
     description,
-    icons: theme.favicon ? { icon: theme.favicon } : undefined,
+    icons: {
+      icon: [
+        { url: faviconUrl, sizes: 'any' },
+      ],
+      shortcut: [faviconUrl],
+      apple: [{ url: faviconUrl }],
+    },
     openGraph: {
       title: theme.seoOgTitle || title,
       description: theme.seoOgDescription || description,
@@ -53,6 +61,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const fontVars = `${inter.variable} ${plusJakarta.variable} ${playfair.variable} ${outfit.variable} ${spaceGrotesk.variable}`;
   return (
     <html lang={theme.language || 'en'} className={`h-full antialiased ${fontVars}`}>
+      <head>
+        <link rel="icon" href={theme.favicon || '/favicon.ico'} sizes="any" />
+        <link rel="shortcut icon" href={theme.favicon || '/favicon.ico'} />
+        <link rel="apple-touch-icon" href={theme.favicon || '/favicon.ico'} />
+      </head>
       <body className="min-h-full flex flex-col" style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)', fontFamily: 'var(--sf-body-font)' }}>
         <ThemeProvider theme={theme}>
           <ToastProvider>
@@ -60,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <WishlistProvider>
                 <MenuProvider headerMenu={headerMenu} footerMenu={footerMenu} mobileMenu={mobileMenu}>
                   {children}
+                  <StorefrontAiAssistant theme={theme} />
                 </MenuProvider>
               </WishlistProvider>
             </CartProvider>

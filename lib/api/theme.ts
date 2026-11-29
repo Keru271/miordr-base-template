@@ -11,6 +11,7 @@ const FALLBACK_THEME: ThemeConfig = {
   backgroundColor: '#ffffff',
   language: 'en',
   currency: 'USD',
+  storefrontAiEnabled: true,
 };
 
 export async function getTheme(): Promise<ThemeConfig> {

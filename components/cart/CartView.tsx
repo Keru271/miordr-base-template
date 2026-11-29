@@ -1,16 +1,58 @@
 'use client';
+
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { Trash2, ShoppingCart } from 'lucide-react';
-import type { ThemeConfig } from '@/lib/api/types';
+import { Trash2, ShoppingCart, Truck, Banknote, AlertCircle, CheckCircle2 } from 'lucide-react';
+import type { ThemeConfig, CheckoutSummary } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
 import { formatPrice } from '@/lib/currency';
+import { fetchCheckoutSummary } from '@/lib/api/checkout';
 
 interface Props { theme: ThemeConfig; }
 
 export default function CartView({ theme }: Props) {
   const { cart, remove, updateQty } = useCart();
-  const currency = theme.currency || 'USD';
+  const currency = theme.currency || 'INR';
+
+  const [summary, setSummary] = useState<CheckoutSummary | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    if (cart.items.length === 0) {
+      setSummary(null);
+      return;
+    }
+
+    let isMounted = true;
+    setIsLoading(true);
+
+    const itemsPayload = cart.items.map((item) => ({
+      productId: item.productId,
+      variantId: item.variantId || undefined,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+      sku: item.slug,
+      image: item.image || undefined,
+    }));
+
+    fetchCheckoutSummary({ items: itemsPayload, country: 'India' })
+      .then((res) => {
+        if (isMounted) setSummary(res);
+      })
+      .catch((err) => {
+        console.warn('Could not fetch cart summary:', err);
+      })
+      .finally(() => {
+        if (isMounted) setIsLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [cart.items]);
+
   if (cart.items.length === 0) {
     return (
       <div className="sf-container py-24 text-center">
@@ -21,8 +63,12 @@ export default function CartView({ theme }: Props) {
       </div>
     );
   }
+
+  const cod = summary?.cod;
+  const isCodEligible = cod?.eligible;
+
   return (
-    <div className="sf-container py-10">
+    <div className="sf-container py-10 px-4 max-w-7xl mx-auto">
       <h1 className="text-2xl font-bold mb-8" style={{ color: 'var(--sf-text)', fontFamily: 'var(--sf-heading-font)' }}>Your Cart</h1>
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         <div className="lg:col-span-2 flex flex-col gap-4">
@@ -46,16 +92,77 @@ export default function CartView({ theme }: Props) {
             </div>
           ))}
         </div>
-        <div className="p-6 rounded-xl h-fit" style={{ backgroundColor: 'var(--sf-surface)', border: '1px solid var(--sf-border)' }}>
-          <h2 className="text-lg font-bold mb-4" style={{ color: 'var(--sf-text)' }}>Order Summary</h2>
-          <div className="flex justify-between mb-2 text-sm" style={{ color: 'var(--sf-text-muted)' }}>
-            <span>Subtotal</span><span style={{ color: 'var(--sf-text)' }}>{formatPrice(cart.subtotal, currency)}</span>
-          </div>
-          <div className="pt-4 mt-4" style={{ borderTop: '1px solid var(--sf-border)' }}>
-            <div className="flex justify-between font-bold mb-4" style={{ color: 'var(--sf-text)' }}>
-              <span>Total</span><span>{formatPrice(cart.total, currency)}</span>
+        <div className="p-6 rounded-2xl h-fit space-y-4" style={{ backgroundColor: 'var(--sf-surface)', border: '1px solid var(--sf-border)' }}>
+          <h2 className="text-lg font-bold pb-2 border-b" style={{ color: 'var(--sf-text)', borderColor: 'var(--sf-border)' }}>Order Summary</h2>
+          
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between" style={{ color: 'var(--sf-text-muted)' }}>
+              <span>Subtotal</span>
+              <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>{formatPrice(summary?.subtotal ?? cart.subtotal, currency)}</span>
             </div>
-            <Link href="/checkout" className="sf-btn-primary w-full text-center block">Proceed to Checkout</Link>
+
+            <div className="flex justify-between" style={{ color: 'var(--sf-text-muted)' }}>
+              <span className="flex items-center gap-1.5">
+                <Truck size={14} style={{ color: 'var(--sf-primary)' }} /> Delivery Fee
+              </span>
+              <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
+                {summary?.shippingFee === 0 ? (
+                  <span className="text-emerald-600 font-bold">FREE</span>
+                ) : (
+                  formatPrice(summary?.shippingFee ?? 49, currency)
+                )}
+              </span>
+            </div>
+
+            {summary && summary.taxAmount > 0 && (
+              <div className="flex justify-between" style={{ color: 'var(--sf-text-muted)' }}>
+                <span>Estimated GST ({summary.taxRate}%)</span>
+                <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>{formatPrice(summary.taxAmount, currency)}</span>
+              </div>
+            )}
+          </div>
+
+          {/* COD Info Callout */}
+          {cod && cod.enabled && (
+            <div
+              className="p-3 rounded-xl text-xs space-y-1"
+              style={{
+                backgroundColor: isCodEligible ? 'rgba(16, 185, 129, 0.08)' : 'rgba(245, 158, 11, 0.08)',
+                border: `1px solid ${isCodEligible ? 'rgba(16, 185, 129, 0.25)' : 'rgba(245, 158, 11, 0.25)'}`,
+                color: isCodEligible ? '#065f46' : '#92400e',
+              }}
+            >
+              <div className="flex items-center gap-1.5 font-bold">
+                <Banknote size={14} />
+                <span>Cash on Delivery (COD)</span>
+                {isCodEligible ? (
+                  <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-emerald-700">
+                    <CheckCircle2 size={12} /> Eligible (+{formatPrice(cod.fee, currency)})
+                  </span>
+                ) : (
+                  <span className="ml-auto inline-flex items-center gap-1 text-[11px] text-amber-700">
+                    <AlertCircle size={12} /> Min {formatPrice(cod.minLimit, currency)}
+                  </span>
+                )}
+              </div>
+              <p className="text-[11px] opacity-90">
+                {isCodEligible
+                  ? `Pay cash upon receipt at doorstep with ₹${cod.fee} handling fee.`
+                  : cod.reason || `Available for orders between ${formatPrice(cod.minLimit, currency)} and ${formatPrice(cod.maxLimit, currency)}.`}
+              </p>
+            </div>
+          )}
+
+          <div className="pt-4 border-t" style={{ borderColor: 'var(--sf-border)' }}>
+            <div className="flex justify-between font-bold text-base mb-4" style={{ color: 'var(--sf-text)' }}>
+              <span>Estimated Total</span>
+              <span style={{ color: 'var(--sf-primary)' }}>
+                {isLoading ? '...' : formatPrice(summary?.grandTotal ?? cart.total, currency)}
+              </span>
+            </div>
+            <Link href="/checkout" className="sf-btn-primary w-full text-center block py-3 rounded-xl font-bold">
+              Proceed to Checkout
+            </Link>
           </div>
         </div>
       </div>
