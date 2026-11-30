@@ -55,9 +55,18 @@ export default function SafeImage({
     setHasError(false);
   }, [src, fallbackSrc]);
 
+  const isFill = props.fill === true;
+  const imageProps = isFill
+    ? props
+    : {
+        width: props.width || 800,
+        height: props.height || 600,
+        ...props,
+      };
+
   return (
     <Image
-      {...props}
+      {...imageProps}
       src={currentSrc}
       alt={alt}
       onError={(e) => {

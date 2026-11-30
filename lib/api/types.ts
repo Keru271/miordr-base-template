@@ -169,9 +169,13 @@ export interface BlogPost {
   excerpt?: string | null;
   content?: string | null;
   coverImage?: string | null;
+  featuredImage?: string | null;
   author?: string | null;
+  category?: string | null;
   publishedAt?: string | null;
-  tags?: string[];
+  status?: string;
+  tags?: string[] | string | null;
+  relatedProducts?: any[];
 }
 
 export interface ListResponse<T> {

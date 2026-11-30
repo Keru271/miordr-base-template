@@ -9,6 +9,12 @@ const nextConfig: NextConfig = {
       { protocol: 'http', hostname: '**' },
     ],
   },
+  async rewrites() {
+    return [
+      { source: '/blogs', destination: '/blog' },
+      { source: '/blogs/:slug', destination: '/blog/:slug' },
+    ];
+  },
 };
 
 export default nextConfig;
