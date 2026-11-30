@@ -187,6 +187,50 @@ export interface FilterFacetsResponse {
   brands: { id: string; name: string; count: number }[];
 }
 
+export interface FreeShippingIntelligence {
+  threshold: number;
+  amountNeeded: number;
+  unlocked: boolean;
+  progressPercent: number;
+  message: string;
+}
+
+export interface AvailableCoupon {
+  id: string;
+  code: string;
+  title: string;
+  discountType: string;
+  value: number;
+  minOrderAmount: number;
+  badge: string;
+  isApplicableNow: boolean;
+}
+
+export interface DealProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  compareAtPrice: number | null;
+  savingsAmount: number | null;
+  discountBadge: string;
+  image: string;
+  categoryName: string;
+  dealType: 'AUTOMATIC' | 'COUPON' | 'SPECIAL_OFFER';
+  couponCode?: string;
+}
+
+export interface RelevantProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  compareAtPrice: number | null;
+  image: string;
+  categoryName: string;
+  reason: string;
+}
+
 export interface CodInfo {
   enabled: boolean;
   eligible: boolean;
@@ -214,6 +258,12 @@ export interface CheckoutSummary {
   currency: string;
   stockValid?: boolean;
   stockMessage?: string;
+  freeShipping?: FreeShippingIntelligence;
+  availableCoupons?: AvailableCoupon[];
+  dealProducts?: DealProduct[];
+  relevantProducts?: RelevantProduct[];
+  estimatedDeliveryDate?: string;
+  totalSavings?: number;
 }
 
 export interface PaymentGatewaysConfig {

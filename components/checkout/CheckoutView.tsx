@@ -15,6 +15,13 @@ import {
   Info,
   Banknote,
   CreditCard,
+  Sparkles,
+  Tag,
+  Flame,
+  Clock,
+  Plus,
+  Zap,
+  Gift,
 } from 'lucide-react';
 import type { ThemeConfig, CheckoutSummary, PaymentMethodsResponse } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
@@ -31,8 +38,23 @@ interface Props {
 
 export default function CheckoutView({ theme }: Props) {
   const router = useRouter();
-  const { cart, clear } = useCart();
+  const { cart, clear, add, closeCart } = useCart();
   const currency = theme.currency || 'INR';
+
+  // Cart reservation countdown timer (14:59)
+  const [timeLeft, setTimeLeft] = useState(899);
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setTimeLeft((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const formatTime = (seconds: number) => {
+    const m = Math.floor(seconds / 60);
+    const s = seconds % 60;
+    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+  };
 
   // Address form
   const [address, setAddress] = useState({
@@ -51,6 +73,18 @@ export default function CheckoutView({ theme }: Props) {
   const [paymentMethod, setPaymentMethod] = useState<'COD' | 'RAZORPAY' | 'PAYPAL'>('COD');
   const [couponCode, setCouponCode] = useState('');
   const [appliedCouponInput, setAppliedCouponInput] = useState('');
+
+  // Check URL params for coupon code
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const couponParam = params.get('coupon');
+      if (couponParam) {
+        setCouponCode(couponParam);
+        setAppliedCouponInput(couponParam);
+      }
+    }
+  }, []);
 
   // Async state
   const [summary, setSummary] = useState<CheckoutSummary | null>(null);
@@ -188,7 +222,7 @@ export default function CheckoutView({ theme }: Props) {
           country: address.country || 'India',
         },
         items: itemsPayload,
-        couponCode: appliedCouponInput || undefined,
+        couponCode: appliedCouponInput || summary?.appliedCoupon || undefined,
         paymentMethod,
         shippingMethod,
         shippingFee: summary?.shippingFee,
@@ -234,20 +268,99 @@ export default function CheckoutView({ theme }: Props) {
   const codMinLimit = summary?.cod?.minLimit ?? codConfig?.minOrderAmount ?? 0;
   const codMaxLimit = summary?.cod?.maxLimit ?? codConfig?.maxOrderAmount ?? 50000;
   const subtotal = summary?.subtotal ?? cart.subtotal;
+  const activeDiscountName = appliedCouponInput || summary?.appliedCoupon;
+  const discountAmount = summary?.discountSavings ?? 0;
+  const hasActiveDiscount = Boolean(activeDiscountName && discountAmount > 0);
+  const isAutoDiscount = Boolean(!appliedCouponInput && summary?.appliedCoupon);
 
   return (
     <div className="sf-container py-10 px-4 max-w-7xl mx-auto">
-      {/* Page Header */}
-      <div className="mb-8 pb-5 border-b" style={{ borderColor: 'var(--sf-border)' }}>
-        <h1
-          className="text-2xl md:text-3xl font-bold tracking-tight"
-          style={{ color: 'var(--sf-text)', fontFamily: 'var(--sf-heading-font)' }}
-        >
-          Checkout
-        </h1>
-        <p className="text-xs md:text-sm mt-1" style={{ color: 'var(--sf-text-muted)' }}>
-          Review your order summary, specify shipping address, and choose your payment method.
-        </p>
+      {/* Page Header & Urgency Countdown */}
+      <div className="mb-6 pb-5 border-b" style={{ borderColor: 'var(--sf-border)' }}>
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div>
+            <h1
+              className="text-2xl md:text-3xl font-bold tracking-tight"
+              style={{ color: 'var(--sf-text)', fontFamily: 'var(--sf-heading-font)' }}
+            >
+              Checkout
+            </h1>
+            <p className="text-xs md:text-sm mt-1" style={{ color: 'var(--sf-text-muted)' }}>
+              Review your order summary, specify shipping address, and choose your payment method.
+            </p>
+          </div>
+
+          {/* Super Intelligence Urgency Reservation Timer */}
+          <div
+            className="flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold self-start md:self-auto shadow-sm"
+            style={{
+              backgroundColor: 'rgba(239, 68, 68, 0.08)',
+              border: '1px solid rgba(239, 68, 68, 0.25)',
+              color: '#dc2626',
+            }}
+          >
+            <Clock size={15} className="animate-pulse" />
+            <span>
+              Cart reserved for <strong className="font-mono text-sm">{formatTime(timeLeft)}</strong>
+            </span>
+          </div>
+        </div>
+
+        {/* Free Shipping Intelligence Top Banner */}
+        {summary?.freeShipping && (
+          <div className="mt-4">
+            {summary.freeShipping.unlocked ? (
+              <div
+                className="p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold animate-in fade-in"
+                style={{
+                  backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                  border: '1px solid rgba(16, 185, 129, 0.3)',
+                  color: '#065f46',
+                }}
+              >
+                <div className="flex items-center gap-2.5">
+                  <span className="p-1.5 rounded-xl bg-emerald-600 text-white shadow-sm">
+                    <Truck size={15} />
+                  </span>
+                  <div>
+                    <span className="font-bold text-emerald-800">🎉 FREE Delivery Unlocked!</span>
+                    <span className="hidden sm:inline text-emerald-700 ml-1.5">
+                      Your order qualifies for complimentary shipping.
+                    </span>
+                  </div>
+                </div>
+                <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-200/80 text-emerald-900">
+                  SAVED {formatPrice(49, currency)}
+                </span>
+              </div>
+            ) : (
+              <div
+                className="p-3.5 rounded-2xl text-xs space-y-2 animate-in fade-in"
+                style={{
+                  backgroundColor: 'rgba(245, 158, 11, 0.08)',
+                  border: '1px solid rgba(245, 158, 11, 0.28)',
+                  color: '#92400e',
+                }}
+              >
+                <div className="flex items-center justify-between font-bold">
+                  <span className="flex items-center gap-1.5">
+                    <Truck size={15} className="text-amber-600" />
+                    <span>{summary.freeShipping.message}</span>
+                  </span>
+                  <span className="text-[11px] text-amber-800">
+                    {formatPrice(subtotal, currency)} / {formatPrice(summary.freeShipping.threshold, currency)} ({summary.freeShipping.progressPercent}%)
+                  </span>
+                </div>
+                <div className="w-full bg-amber-200/60 rounded-full h-2 overflow-hidden">
+                  <div
+                    className="bg-gradient-to-r from-amber-500 to-emerald-500 h-full rounded-full transition-all duration-500"
+                    style={{ width: `${Math.min(100, Math.max(5, summary.freeShipping.progressPercent))}%` }}
+                  />
+                </div>
+              </div>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Global Error Banner */}
@@ -503,15 +616,24 @@ export default function CheckoutView({ theme }: Props) {
                         <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
                           Standard Ground Delivery
                         </span>
+                        {summary?.shippingFee === 0 && (
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">
+                            FREE Delivery Unlocked
+                          </span>
+                        )}
                       </div>
                       <span className="text-xs" style={{ color: 'var(--sf-text-muted)' }}>
-                        Estimated delivery: 3–5 business days
+                        {summary?.estimatedDeliveryDate || 'Estimated delivery: 3–5 business days'}
                       </span>
                     </div>
                   </div>
                   <div className="text-right">
                     <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
-                      {summary?.shippingFee === 0 ? 'FREE' : formatPrice(summary?.shippingFee || 49, currency)}
+                      {summary?.shippingFee === 0 ? (
+                        <span className="text-emerald-600 font-bold">FREE</span>
+                      ) : (
+                        formatPrice(summary?.shippingFee || 49, currency)
+                      )}
                     </span>
                   </div>
                 </label>
@@ -542,11 +664,14 @@ export default function CheckoutView({ theme }: Props) {
                       <div className="flex items-center gap-2">
                         <span className="text-base">✈️</span>
                         <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
-                          Express Air Shipping
+                          Express Air Priority Shipping
+                        </span>
+                        <span className="px-1.5 py-0.5 text-[9px] font-bold rounded bg-amber-100 text-amber-800">
+                          ⚡ Priority Handling
                         </span>
                       </div>
                       <span className="text-xs" style={{ color: 'var(--sf-text-muted)' }}>
-                        Estimated delivery: 1–2 business days
+                        Estimated delivery: Next Day / 1–2 business days
                       </span>
                     </div>
                   </div>
@@ -703,21 +828,29 @@ export default function CheckoutView({ theme }: Props) {
                         className="w-4 h-4 mt-1"
                         style={{ accentColor: 'var(--sf-primary)' }}
                       />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-[#003087]">Pay<span className="text-[#0079C1]">Pal</span></span>
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-extrabold text-[#003087] text-base">Pay<span className="text-[#0079C1]">Pal</span></span>
                           <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
-                            PayPal / International Cards
+                            PayPal Global & BNPL
                           </span>
                           {(paymentConfig?.primaryGateway === 'PAYPAL' || paymentConfig?.gateways?.paypal?.isPrimary) && (
-                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">
-                              Primary Driver
+                            <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                              ⭐ Recommended Primary Driver
                             </span>
                           )}
                         </div>
-                        <p className="text-xs mt-1" style={{ color: 'var(--sf-text-muted)' }}>
+                        <p className="text-xs" style={{ color: 'var(--sf-text-muted)' }}>
                           Fast, secure global payment via PayPal Wallet, Pay in 4 (BNPL), and Credit/Debit Cards.
                         </p>
+                        <div className="flex flex-wrap items-center gap-2 pt-1 text-[11px] text-blue-700 dark:text-blue-400 font-medium">
+                          <span className="px-2 py-0.5 rounded-md bg-blue-500/10 border border-blue-500/20">
+                            💳 Pay in 4 interest-free installments
+                          </span>
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400">
+                            🛡️ PayPal Buyer Protection
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </label>
@@ -746,8 +879,8 @@ export default function CheckoutView({ theme }: Props) {
                         className="w-4 h-4 mt-1"
                         style={{ accentColor: 'var(--sf-primary)' }}
                       />
-                      <div>
-                        <div className="flex items-center gap-2">
+                      <div className="space-y-1.5">
+                        <div className="flex flex-wrap items-center gap-2">
                           <CreditCard size={18} style={{ color: 'var(--sf-primary)' }} />
                           <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
                             Online Payment (UPI, Cards, NetBanking)
@@ -758,9 +891,14 @@ export default function CheckoutView({ theme }: Props) {
                             </span>
                           )}
                         </div>
-                        <p className="text-xs mt-1" style={{ color: 'var(--sf-text-muted)' }}>
+                        <p className="text-xs" style={{ color: 'var(--sf-text-muted)' }}>
                           Instant, secure payments via Google Pay, PhonePe, Paytm, Debit/Credit Card.
                         </p>
+                        <div className="flex items-center gap-2 pt-1 text-[11px] text-emerald-700 dark:text-emerald-400 font-medium">
+                          <span className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/20">
+                            ⚡ 0% MDR on UPI & RuPay
+                          </span>
+                        </div>
                       </div>
                     </div>
                   </label>
@@ -822,34 +960,60 @@ export default function CheckoutView({ theme }: Props) {
                 ))}
               </div>
 
-              {/* Coupon Form */}
-              <div className="pt-2">
-                {appliedCouponInput ? (
+              {/* Coupon Form & Available Smart Coupons */}
+              <div className="pt-2 space-y-2.5">
+                {hasActiveDiscount && (
                   <div
-                    className="flex items-center justify-between p-3 rounded-xl text-xs font-semibold"
+                    className="p-3.5 rounded-2xl flex items-center justify-between text-xs font-semibold animate-in fade-in"
                     style={{
                       backgroundColor: 'rgba(16, 185, 129, 0.1)',
                       border: '1px solid rgba(16, 185, 129, 0.3)',
-                      color: '#059669',
+                      color: '#065f46',
                     }}
                   >
-                    <span>Coupon &quot;{appliedCouponInput}&quot; applied</span>
-                    <button
-                      type="button"
-                      onClick={handleRemoveCoupon}
-                      className="text-red-500 hover:underline font-bold"
-                    >
-                      Remove
-                    </button>
+                    <div className="flex items-center gap-2.5">
+                      <span className="p-1.5 rounded-xl bg-emerald-600 text-white shadow-sm shrink-0">
+                        <Tag size={14} />
+                      </span>
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-extrabold text-emerald-900 text-xs tracking-wide">
+                            🏷️ {activeDiscountName}
+                          </span>
+                          <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-200/80 text-emerald-900">
+                            {isAutoDiscount ? 'AUTOMATIC DISCOUNT' : 'COUPON APPLIED'}
+                          </span>
+                        </div>
+                        <p className="text-[11px] font-bold text-emerald-700 mt-0.5">
+                          Saved {formatPrice(discountAmount, currency)}
+                        </p>
+                      </div>
+                    </div>
+                    {appliedCouponInput ? (
+                      <button
+                        type="button"
+                        onClick={handleRemoveCoupon}
+                        className="text-xs font-bold text-rose-600 hover:text-rose-700 hover:underline cursor-pointer ml-2"
+                      >
+                        Remove
+                      </button>
+                    ) : (
+                      <span className="text-[10px] font-extrabold text-emerald-800 bg-emerald-100/90 px-2.5 py-1 rounded-lg border border-emerald-300">
+                        ACTIVE
+                      </span>
+                    )}
                   </div>
-                ) : (
+                )}
+
+                {/* Promo Code Input */}
+                {!appliedCouponInput && (
                   <div className="flex gap-2">
                     <input
                       type="text"
                       value={couponCode}
                       onChange={(e) => setCouponCode(e.target.value)}
-                      placeholder="Promo / Coupon code"
-                      className="flex-1 px-3 py-2 text-xs rounded-xl outline-none"
+                      placeholder="ADD PROMO CODE"
+                      className="flex-1 px-3.5 py-2.5 text-xs rounded-xl outline-none"
                       style={{
                         backgroundColor: 'var(--sf-surface-alt)',
                         border: '1px solid var(--sf-border)',
@@ -859,7 +1023,7 @@ export default function CheckoutView({ theme }: Props) {
                     <button
                       type="button"
                       onClick={handleApplyCoupon}
-                      className="px-4 py-2 text-xs font-bold rounded-xl transition"
+                      className="px-4 py-2.5 text-xs font-bold rounded-xl transition cursor-pointer hover:opacity-90"
                       style={{
                         backgroundColor: 'var(--sf-primary)',
                         color: '#fff',
@@ -869,7 +1033,213 @@ export default function CheckoutView({ theme }: Props) {
                     </button>
                   </div>
                 )}
+
+                {/* 1-Click Smart Coupon Selector */}
+                {summary?.availableCoupons &&
+                  summary.availableCoupons.filter(
+                    (c) => c.code !== activeDiscountName && c.title !== activeDiscountName
+                  ).length > 0 &&
+                  !appliedCouponInput && (
+                    <div className="pt-1">
+                      <p
+                        className="text-[11px] font-semibold mb-1.5 flex items-center gap-1"
+                        style={{ color: 'var(--sf-text-muted)' }}
+                      >
+                        <Tag size={12} className="text-emerald-600" />
+                        <span>Available Coupons (Click to apply):</span>
+                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {summary.availableCoupons
+                          .filter((c) => c.code !== activeDiscountName && c.title !== activeDiscountName)
+                          .map((coupon) => (
+                            <button
+                              key={coupon.id}
+                              type="button"
+                              onClick={() => {
+                                setCouponCode(coupon.code);
+                                setAppliedCouponInput(coupon.code);
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold border transition hover:scale-105 cursor-pointer"
+                              style={{
+                                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                                borderColor: 'rgba(16, 185, 129, 0.3)',
+                                color: '#059669',
+                              }}
+                            >
+                              <span>🏷️ {coupon.code}</span>
+                              <span className="text-[10px] px-1 py-0.2 rounded bg-emerald-200/60 text-emerald-900 font-extrabold">
+                                {coupon.badge}
+                              </span>
+                            </button>
+                          ))}
+                      </div>
+                    </div>
+                  )}
               </div>
+
+              {/* Super Intelligence: Deals on Sale Widget */}
+              {summary?.dealProducts && summary.dealProducts.length > 0 && (
+                <div
+                  className="p-3.5 rounded-2xl space-y-2.5"
+                  style={{
+                    backgroundColor: 'rgba(244, 63, 94, 0.05)',
+                    border: '1px solid rgba(244, 63, 94, 0.2)',
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Flame size={15} className="text-rose-500 fill-rose-500" />
+                      <span className="text-xs font-bold text-rose-950 dark:text-rose-200">
+                        Special Discount Deals for You
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-rose-500/10 text-rose-600">
+                      Discounts Active
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {summary.dealProducts.slice(0, 3).map((deal) => (
+                      <div
+                        key={deal.id}
+                        className="flex items-center justify-between p-2 rounded-xl border bg-white/80 dark:bg-slate-900/60 gap-2.5"
+                        style={{ borderColor: 'var(--sf-border)' }}
+                      >
+                        <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0" style={{ backgroundColor: 'var(--sf-surface-alt)' }}>
+                          {deal.image ? (
+                            <Image src={deal.image} alt={deal.name} fill className="object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-xs">🛍️</div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-bold truncate" style={{ color: 'var(--sf-text)' }}>
+                            {deal.name}
+                          </p>
+                          <div className="flex items-center gap-1.5 mt-0.5">
+                            <span className="text-xs font-bold text-rose-600">
+                              {formatPrice(deal.price, currency)}
+                            </span>
+                            {deal.compareAtPrice && deal.compareAtPrice > deal.price && (
+                              <span className="text-[10px] line-through text-slate-400">
+                                {formatPrice(deal.compareAtPrice, currency)}
+                              </span>
+                            )}
+                            <span className="text-[9px] font-extrabold px-1.5 py-0.2 rounded bg-rose-100 text-rose-700">
+                              {deal.discountBadge}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            add({
+                              productId: deal.id,
+                              name: deal.name,
+                              price: deal.price,
+                              quantity: 1,
+                              image: deal.image,
+                              slug: deal.slug,
+                            });
+                            closeCart();
+                          }}
+                          className="shrink-0 px-2 py-1 text-xs font-bold rounded-lg transition flex items-center gap-1 shadow-sm hover:opacity-90"
+                          style={{ backgroundColor: 'var(--sf-primary)', color: '#fff' }}
+                        >
+                          <Plus size={12} /> Add
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Super Intelligence: Relevant / Frequently Bought Together Widget */}
+              {summary?.relevantProducts && summary.relevantProducts.length > 0 && (
+                <div
+                  className="p-3.5 rounded-2xl space-y-2.5"
+                  style={{
+                    backgroundColor: 'var(--sf-surface-alt)',
+                    border: '1px solid var(--sf-border)',
+                  }}
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-1.5">
+                      <Sparkles size={15} className="text-amber-500 fill-amber-500" />
+                      <span className="text-xs font-bold" style={{ color: 'var(--sf-text)' }}>
+                        Frequently Bought Together
+                      </span>
+                    </div>
+                    <span className="text-[10px] font-semibold text-amber-700 dark:text-amber-400">
+                      AI Recommended
+                    </span>
+                  </div>
+                  <div className="space-y-2">
+                    {summary.relevantProducts.slice(0, 2).map((rel) => (
+                      <div
+                        key={rel.id}
+                        className="flex items-center justify-between p-2 rounded-xl border bg-white/70 dark:bg-slate-900/40 gap-2.5"
+                        style={{ borderColor: 'var(--sf-border)' }}
+                      >
+                        <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0" style={{ backgroundColor: 'var(--sf-surface-alt)' }}>
+                          {rel.image ? (
+                            <Image src={rel.image} alt={rel.name} fill className="object-cover" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-xs">📦</div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs font-medium truncate" style={{ color: 'var(--sf-text)' }}>{rel.name}</p>
+                          <div className="flex items-center gap-1 mt-0.5">
+                            <span className="text-xs font-bold" style={{ color: 'var(--sf-text)' }}>
+                              {formatPrice(rel.price, currency)}
+                            </span>
+                            <span className="text-[10px] text-slate-500 truncate">• {rel.reason}</span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            add({
+                              productId: rel.id,
+                              name: rel.name,
+                              price: rel.price,
+                              quantity: 1,
+                              image: rel.image,
+                              slug: rel.slug,
+                            });
+                            closeCart();
+                          }}
+                          className="shrink-0 p-1.5 text-xs font-bold rounded-lg transition hover:opacity-80"
+                          style={{ backgroundColor: 'var(--sf-surface)', border: '1px solid var(--sf-border)', color: 'var(--sf-text)' }}
+                          title="Add to order"
+                        >
+                          <Plus size={13} />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Total Savings Banner Celebration */}
+              {(summary?.totalSavings ?? 0) > 0 && (
+                <div
+                  className="p-3 rounded-2xl flex items-center justify-between text-xs font-bold animate-in fade-in"
+                  style={{
+                    backgroundColor: 'rgba(16, 185, 129, 0.12)',
+                    border: '1px solid rgba(16, 185, 129, 0.35)',
+                    color: '#047857',
+                  }}
+                >
+                  <div className="flex items-center gap-1.5">
+                    <Sparkles size={15} />
+                    <span>Total Super Savings on this Order:</span>
+                  </div>
+                  <span className="text-sm font-extrabold">
+                    −{formatPrice(summary?.totalSavings || 0, currency)}
+                  </span>
+                </div>
+              )}
 
               {/* Calculation Breakdown */}
               <div
@@ -915,15 +1285,20 @@ export default function CheckoutView({ theme }: Props) {
                 <div className="flex justify-between" style={{ color: 'var(--sf-text-muted)' }}>
                   <span>Estimated Tax (GST {summary?.taxRate || 18}%)</span>
                   <span className="font-semibold" style={{ color: 'var(--sf-text)' }}>
-                    {formatPrice(summary?.taxAmount ?? 0, currency)}
+                    {summary && summary.taxAmount > 0
+                      ? formatPrice(summary.taxAmount, currency)
+                      : 'Included'}
                   </span>
                 </div>
 
                 {/* Discount */}
-                {(summary?.discountSavings ?? 0) > 0 && (
+                {hasActiveDiscount && (
                   <div className="flex justify-between text-emerald-600 font-semibold">
-                    <span>Discount Savings</span>
-                    <span>−{formatPrice(summary?.discountSavings || 0, currency)}</span>
+                    <span className="flex items-center gap-1">
+                      <Tag size={13} />
+                      <span>Discount ({activeDiscountName})</span>
+                    </span>
+                    <span>−{formatPrice(discountAmount, currency)}</span>
                   </div>
                 )}
 
