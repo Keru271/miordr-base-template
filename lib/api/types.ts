@@ -38,6 +38,15 @@ export interface ThemeConfig {
   customJs?: string | null;
   reviewsEnabled?: boolean | null;
   storefrontAiEnabled?: boolean | null;
+  headerAnnouncement?: string | null;
+  notificationBannerEnabled?: boolean | null;
+  notificationBannerType?: 'BANNER' | 'MODAL' | 'BOTH' | string | null;
+  notificationBannerTitle?: string | null;
+  notificationBannerMessage?: string | null;
+  notificationBannerButtonText?: string | null;
+  notificationBannerButtonLink?: string | null;
+  notificationBannerBadge?: string | null;
+  notificationBannerTheme?: string | null;
 }
 
 export interface Product {

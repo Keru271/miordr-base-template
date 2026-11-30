@@ -7,6 +7,7 @@ import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { MenuProvider } from '@/context/MenuContext';
 import { StorefrontAiAssistant } from '@/components/ai/StorefrontAiAssistant';
+import { NotificationBannerAndModal } from '@/components/notifications/NotificationBannerAndModal';
 import { getTheme } from '@/lib/api/theme';
 import { getMenu } from '@/lib/api/catalog';
 
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <CartProvider>
               <WishlistProvider>
                 <MenuProvider headerMenu={headerMenu} footerMenu={footerMenu} mobileMenu={mobileMenu}>
+                  <NotificationBannerAndModal theme={theme} />
                   {children}
                   <StorefrontAiAssistant theme={theme} />
                 </MenuProvider>

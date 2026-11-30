@@ -25,7 +25,7 @@ export default function RunwaySection() {
       navItemsHtml = items
         .map((item) => {
           const targetAttr = item.target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${item.url || item.href || '/'}"${targetAttr}>${item.label || item.title || 'Link'}</a>`;
+          return `<a href="${item.url || (item as any).href || '/'}"${targetAttr}>${item.label || (item as any).title || 'Link'}</a>`;
         })
         .join('');
     } else {
@@ -49,7 +49,7 @@ export default function RunwaySection() {
       nav.innerHTML = items
         .map((item) => {
           const targetAttr = item.target === '_blank' ? ' target="_blank" rel="noopener noreferrer"' : '';
-          return `<a href="${item.url || item.href || '/'}"${targetAttr}>${item.label || item.title || 'Link'}</a>`;
+          return `<a href="${item.url || (item as any).href || '/'}"${targetAttr}>${item.label || (item as any).title || 'Link'}</a>`;
         })
         .join('');
     }
