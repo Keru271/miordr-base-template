@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
+import { healProductImageUrl, DEFAULT_PRODUCT_FALLBACK } from '@/components/ui/SafeImage';
 import {
   Sparkles,
   Bot,
@@ -360,8 +361,11 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
                                 className="flex items-center gap-2.5 p-2 rounded-xl bg-slate-50 border border-slate-200 hover:border-slate-300 transition-all group"
                               >
                                 <img
-                                  src={prod.image}
+                                  src={healProductImageUrl(prod.image)}
                                   alt={prod.name}
+                                  onError={(e) => {
+                                    (e.currentTarget as HTMLImageElement).src = DEFAULT_PRODUCT_FALLBACK;
+                                  }}
                                   className="w-12 h-12 rounded-lg object-cover bg-white shrink-0"
                                 />
                                 <div className="flex-1 min-w-0">

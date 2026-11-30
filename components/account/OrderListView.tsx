@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Package, Truck, CheckCircle2, Clock, ChevronRight, ShoppingBag } from 'lucide-react';
 import { formatPrice } from '@/lib/currency';
+import { healProductImageUrl, DEFAULT_PRODUCT_FALLBACK } from '@/components/ui/SafeImage';
 
 interface MockOrder {
   id: string;
@@ -134,8 +135,11 @@ export default function OrderListView() {
                   {order.items.map((item, i) => (
                     <img
                       key={i}
-                      src={item.image}
+                      src={healProductImageUrl(item.image)}
                       alt={item.name}
+                      onError={(e) => {
+                        (e.currentTarget as HTMLImageElement).src = DEFAULT_PRODUCT_FALLBACK;
+                      }}
                       className="w-14 h-14 rounded-xl object-cover border"
                       style={{ borderColor: 'var(--sf-border)' }}
                     />

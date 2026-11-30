@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import { useRouter } from 'next/navigation';
 import {
   ShoppingBag,
@@ -938,7 +938,7 @@ export default function CheckoutView({ theme }: Props) {
                       }}
                     >
                       {item.image ? (
-                        <Image src={item.image} alt={item.name} fill className="object-cover" />
+                        <SafeImage src={item.image} alt={item.name} fill className="object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">
                           📦
@@ -1106,7 +1106,7 @@ export default function CheckoutView({ theme }: Props) {
                       >
                         <div className="relative w-11 h-11 rounded-lg overflow-hidden shrink-0" style={{ backgroundColor: 'var(--sf-surface-alt)' }}>
                           {deal.image ? (
-                            <Image src={deal.image} alt={deal.name} fill className="object-cover" />
+                            <SafeImage src={deal.image} alt={deal.name} fill className="object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-xs">🛍️</div>
                           )}
@@ -1182,7 +1182,7 @@ export default function CheckoutView({ theme }: Props) {
                       >
                         <div className="relative w-10 h-10 rounded-lg overflow-hidden shrink-0" style={{ backgroundColor: 'var(--sf-surface-alt)' }}>
                           {rel.image ? (
-                            <Image src={rel.image} alt={rel.name} fill className="object-cover" />
+                            <SafeImage src={rel.image} alt={rel.name} fill className="object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-xs">📦</div>
                           )}

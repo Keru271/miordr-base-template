@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
+import SafeImage from '@/components/ui/SafeImage';
 import {
   Trash2,
   ShoppingCart,
@@ -183,7 +183,7 @@ export default function CartView({ theme }: Props) {
                   style={{ backgroundColor: 'var(--sf-surface-alt)' }}
                 >
                   {item.image ? (
-                    <Image src={item.image} alt={item.name} fill className="object-cover" />
+                    <SafeImage src={item.image} alt={item.name} fill className="object-cover" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-xs text-slate-400">📦</div>
                   )}
@@ -275,7 +275,7 @@ export default function CartView({ theme }: Props) {
                       style={{ backgroundColor: 'var(--sf-surface-alt)' }}
                     >
                       {deal.image ? (
-                        <Image src={deal.image} alt={deal.name} fill className="object-cover" />
+                        <SafeImage src={deal.image} alt={deal.name} fill className="object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-sm">🛍️</div>
                       )}
@@ -368,7 +368,7 @@ export default function CartView({ theme }: Props) {
                       style={{ backgroundColor: 'var(--sf-surface)' }}
                     >
                       {rel.image ? (
-                        <Image src={rel.image} alt={rel.name} fill className="object-cover" />
+                        <SafeImage src={rel.image} alt={rel.name} fill className="object-cover" />
                       ) : (
                         <div className="w-full h-full flex items-center justify-center text-xs">📦</div>
                       )}

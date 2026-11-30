@@ -1,12 +1,12 @@
 'use client';
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { Heart, ShoppingCart } from 'lucide-react';
 import type { Product } from '@/lib/api/types';
 import { useCart } from '@/context/CartContext';
 import { useWishlist } from '@/context/WishlistContext';
 import { formatPrice } from '@/lib/currency';
+import SafeImage, { healProductImageUrl } from '@/components/ui/SafeImage';
 
 interface Props { product: Product; currency?: string; }
 
@@ -18,14 +18,21 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
-    add({ productId: product.id, name: product.name, price: product.price, quantity: 1, image: product.thumbnail || product.images?.[0], slug: product.slug });
+    add({
+      productId: product.id,
+      name: product.name,
+      price: product.price,
+      quantity: 1,
+      image: healProductImageUrl(product.thumbnail || product.images?.[0]),
+      slug: product.slug,
+    });
   };
 
   return (
     <Link href={`/products/${product.slug}`} className="group block">
       <div className="relative overflow-hidden rounded-xl" style={{ backgroundColor: 'var(--sf-surface)', aspectRatio: '4/5' }}>
         {product.thumbnail || product.images?.[0] ? (
-          <Image src={product.thumbnail || product.images[0]} alt={product.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
+          <SafeImage src={product.thumbnail || product.images?.[0]} alt={product.name} fill className="object-cover transition-transform duration-300 group-hover:scale-105" sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw" />
         ) : (
           <div className="w-full h-full flex items-center justify-center">
             <ShoppingCart size={40} style={{ color: 'var(--sf-border-strong)' }} />
