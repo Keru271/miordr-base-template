@@ -1,0 +1,30 @@
+{
+  "$schema": "https://omnistore.app/schemas/miordr-template/v1",
+  "id": "miordr-clothing-001",
+  "slug": "clothing",
+  "aliases": ["runway", "fashion-luxe"],
+  "name": "Runway Fashion & Apparel",
+  "description": "High-impact luxury fashion & clothing storefront featuring editorial hero visuals, animated lookbook carousel, curated apparel collections, and seamless checkout.",
+  "previewImage": "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?w=1200&q=80",
+  "demoUrl": "https://miordr-base-template.netlify.app",
+  "repoFullName": "Keru271/miordr-base-template",
+  "categories": ["clothing", "fashion", "apparel", "luxury"],
+  "isPremium": false,
+  "isPublished": true,
+  "source": "miordr",
+  "niche": "Clothing & Fashion",
+  "nicheContext": "Designed for clothing brands, luxury apparel houses, haute couture, streetwear labels, and modern fashion boutiques.",
+  "badge": "Official",
+  "version": "1.0.0",
+  "pageCount": 6,
+  "sectionCount": 8,
+  "tokensCss": ":root { --sf-primary: #151413; --sf-accent: #000000; --sf-font: 'Inter', sans-serif; }",
+  "defaultSections": [
+    { "type": "HeroBanner", "props": { "heading": "Runway Collection 2026", "subheading": "Modern Luxury & Timeless Apparel" } },
+    { "type": "CategoryGrid", "props": {} },
+    { "type": "ProductGrid", "props": { "title": "Trending Arrivals" } },
+    { "type": "BrandStrip", "props": {} },
+    { "type": "TestimonialCarousel", "props": {} },
+    { "type": "NewsletterSignup", "props": {} }
+  ]
+}

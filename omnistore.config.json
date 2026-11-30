@@ -3,9 +3,11 @@
   "baseVersion": "1.0.0",
   "storeId": "{{STORE_ID}}",
   "storeSlug": "{{STORE_SLUG}}",
-  "activeTheme": "runway",
-  "miordrTemplate": "nike-runway",
+  "activeTheme": "clothing",
+  "themeAliases": ["runway", "fashion-luxe"],
+  "miordrTemplate": "clothing",
   "miordrTemplateVersion": "1.0.0",
+  "templateName": "Runway Fashion & Apparel",
   "customSections": [],
   "featureFlags": {
     "aiEditor": true,
