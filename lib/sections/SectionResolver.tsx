@@ -15,6 +15,7 @@ import BlogTeaser from '@/components/sections/BlogTeaser';
 import VideoHero from '@/components/sections/VideoHero';
 import CollectionGrid from '@/components/sections/CollectionGrid';
 import RichText from '@/components/sections/RichText';
+import CustomFormSection from '@/components/sections/CustomFormSection';
 
 interface SectionResolverProps {
   sections: SectionConfig[];
@@ -37,6 +38,8 @@ const SECTION_MAP: Record<string, React.ComponentType<{ config: SectionConfig; t
   'video-hero': VideoHero,
   'collection-grid': CollectionGrid,
   'rich-text': RichText,
+  'custom_form': CustomFormSection,
+  'custom-form': CustomFormSection,
 };
 
 export function SectionResolver({ sections, theme, products, collections, categories }: SectionResolverProps) {
