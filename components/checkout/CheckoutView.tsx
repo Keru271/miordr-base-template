@@ -1265,19 +1265,31 @@ export default function CheckoutView({ theme }: Props) {
                   </span>
                 </div>
 
-                {/* COD Handling Fee (when COD is selected) */}
+                {/* COD Handling / Delivery Fee (when COD is selected) */}
                 {paymentMethod === 'COD' && (
-                  <div className="flex justify-between items-center" style={{ color: 'var(--sf-text-muted)' }}>
-                    <span className="flex items-center gap-1 text-amber-700 font-medium">
-                      <Banknote size={13} /> COD Handling Fee
-                    </span>
-                    <span className="font-bold text-amber-700">
-                      {isCodEligible ? (
-                        formatPrice(summary?.codFee ?? codFee, currency)
-                      ) : (
-                        <span className="text-[10px] text-amber-600 font-normal">Requires min {formatPrice(codMinLimit, currency)}</span>
-                      )}
-                    </span>
+                  <div className="space-y-1.5">
+                    <div className="flex justify-between items-center" style={{ color: 'var(--sf-text-muted)' }}>
+                      <span className="flex items-center gap-1 text-amber-700 font-medium">
+                        <Banknote size={13} /> COD Delivery Fee
+                      </span>
+                      <span className="font-bold text-amber-700">
+                        {isCodEligible ? (
+                          formatPrice(summary?.codFee ?? codFee, currency)
+                        ) : (
+                          <span className="text-[10px] text-amber-600 font-semibold">
+                            {subtotal > codMaxLimit
+                              ? `Max cart ${formatPrice(codMaxLimit, currency)}`
+                              : `Min cart ${formatPrice(codMinLimit, currency)}`}
+                          </span>
+                        )}
+                      </span>
+                    </div>
+                    <div className="flex justify-between items-center text-[11px]" style={{ color: 'var(--sf-text-muted)' }}>
+                      <span>COD Cart Range</span>
+                      <span>
+                        {formatPrice(codMinLimit, currency)} – {formatPrice(codMaxLimit, currency)}
+                      </span>
+                    </div>
                   </div>
                 )}
 
