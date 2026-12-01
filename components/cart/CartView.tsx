@@ -652,7 +652,7 @@ export default function CartView({ theme }: Props) {
             </div>
 
             <Link
-              href={activeDiscountName ? `/checkout?coupon=${encodeURIComponent(activeDiscountName)}` : '/checkout'}
+              href={appliedCouponInput ? `/checkout?coupon=${encodeURIComponent(appliedCouponInput)}` : '/checkout'}
               className="sf-btn-primary w-full text-center flex items-center justify-center gap-2 py-3.5 rounded-2xl font-bold text-sm shadow-lg hover:opacity-95 transition"
             >
               Go to checkout <ArrowRight size={16} />
