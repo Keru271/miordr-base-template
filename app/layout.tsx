@@ -60,12 +60,41 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     getMenu('mobile').catch(() => null),
   ]);
   const fontVars = `${inter.variable} ${plusJakarta.variable} ${playfair.variable} ${outfit.variable} ${spaceGrotesk.variable}`;
+  const fallbackSchema = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Organization',
+        name: theme.storeName || 'Store',
+        ...(theme.logo ? { logo: theme.logo } : {}),
+        ...(theme.description ? { description: theme.description } : {}),
+      },
+      {
+        '@type': 'WebSite',
+        name: theme.seoSiteTitle || theme.storeName || 'Store',
+        description: theme.seoMetaDescription || theme.description || `Shop at ${theme.storeName || 'Store'}`,
+      },
+    ],
+  });
+  let schemaMarkup = fallbackSchema;
+  if (theme.seoStructuredDataJson && theme.seoStructuredDataJson.trim()) {
+    try {
+      JSON.parse(theme.seoStructuredDataJson);
+      schemaMarkup = theme.seoStructuredDataJson;
+    } catch {
+      schemaMarkup = fallbackSchema;
+    }
+  }
   return (
     <html lang={theme.language || 'en'} className={`h-full antialiased ${fontVars}`}>
       <head>
         <link rel="icon" href={theme.favicon || '/favicon.ico'} sizes="any" />
         <link rel="shortcut icon" href={theme.favicon || '/favicon.ico'} />
         <link rel="apple-touch-icon" href={theme.favicon || '/favicon.ico'} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: schemaMarkup.replace(/</g, '\\u003c') }}
+        />
       </head>
       <body className="min-h-full flex flex-col" style={{ backgroundColor: 'var(--sf-bg)', color: 'var(--sf-text)', fontFamily: 'var(--sf-body-font)' }}>
         <ThemeProvider theme={theme}>
