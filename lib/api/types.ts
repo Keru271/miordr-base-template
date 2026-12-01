@@ -47,6 +47,9 @@ export interface ThemeConfig {
   notificationBannerButtonLink?: string | null;
   notificationBannerBadge?: string | null;
   notificationBannerTheme?: string | null;
+  pickupEnabled?: boolean | null;
+  pickupAddress?: string | null;
+  pickupInstructions?: string | null;
 }
 
 export interface Product {

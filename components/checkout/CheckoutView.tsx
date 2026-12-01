@@ -681,6 +681,57 @@ export default function CheckoutView({ theme }: Props) {
                     </span>
                   </div>
                 </label>
+
+                {/* In-Store Pickup (when enabled in CMS Shipping Studio) */}
+                {theme.pickupEnabled && (
+                  <label
+                    className={`flex items-start justify-between p-4 rounded-2xl cursor-pointer border transition ${
+                      shippingMethod === 'PICKUP' ? 'ring-2' : ''
+                    }`}
+                    style={{
+                      backgroundColor:
+                        shippingMethod === 'PICKUP' ? 'var(--sf-surface-alt)' : 'transparent',
+                      borderColor:
+                        shippingMethod === 'PICKUP' ? 'var(--sf-primary)' : 'var(--sf-border)',
+                    }}
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <input
+                        type="radio"
+                        name="shippingMethod"
+                        value="PICKUP"
+                        checked={shippingMethod === 'PICKUP'}
+                        onChange={() => setShippingMethod('PICKUP')}
+                        className="w-4 h-4 mt-1"
+                        style={{ accentColor: 'var(--sf-primary)' }}
+                      />
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <ShoppingBag size={16} style={{ color: 'var(--sf-primary)' }} />
+                          <span className="text-sm font-bold" style={{ color: 'var(--sf-text)' }}>
+                            In-Store Pickup
+                          </span>
+                          <span className="px-2 py-0.5 text-[10px] font-bold rounded-full bg-emerald-100 text-emerald-800">
+                            Ready in 2–4 hrs
+                          </span>
+                        </div>
+                        {theme.pickupAddress && (
+                          <p className="text-xs font-medium" style={{ color: 'var(--sf-text)' }}>
+                            Pickup Location: {theme.pickupAddress}
+                          </p>
+                        )}
+                        {theme.pickupInstructions && (
+                          <p className="text-xs" style={{ color: 'var(--sf-text-muted)' }}>
+                            {theme.pickupInstructions}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <div className="text-right shrink-0">
+                      <span className="text-sm font-bold text-emerald-600">FREE</span>
+                    </div>
+                  </label>
+                )}
               </div>
             </div>
 
