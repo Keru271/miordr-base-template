@@ -22,7 +22,13 @@ export async function generateMetadata(): Promise<Metadata> {
   const title = theme.seoSiteTitle || theme.storeName || 'Store';
   const description = theme.seoMetaDescription || `Shop at ${title}`;
   const ogImage = theme.seoOgImage || theme.logo || undefined;
-  const faviconUrl = theme.favicon || '/favicon.ico';
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  const rawFavicon = theme.favicon || '';
+  const faviconUrl = rawFavicon
+    ? rawFavicon.startsWith('/') && apiBase
+      ? `${apiBase}${rawFavicon}`
+      : rawFavicon
+    : '/favicon.ico';
   return {
     title: { default: title, template: `%s | ${title}` },
     description,
@@ -85,12 +91,19 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       schemaMarkup = fallbackSchema;
     }
   }
+  const apiBase = (process.env.NEXT_PUBLIC_API_URL || '').replace(/\/+$/, '');
+  const rawFav = theme.favicon || '';
+  const resolvedFavicon = rawFav
+    ? rawFav.startsWith('/') && apiBase
+      ? `${apiBase}${rawFav}`
+      : rawFav
+    : '/favicon.ico';
   return (
     <html lang={theme.language || 'en'} className={`h-full antialiased ${fontVars}`}>
       <head>
-        <link rel="icon" href={theme.favicon || '/favicon.ico'} sizes="any" />
-        <link rel="shortcut icon" href={theme.favicon || '/favicon.ico'} />
-        <link rel="apple-touch-icon" href={theme.favicon || '/favicon.ico'} />
+        <link rel="icon" href={resolvedFavicon} sizes="any" />
+        <link rel="shortcut icon" href={resolvedFavicon} />
+        <link rel="apple-touch-icon" href={resolvedFavicon} />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: schemaMarkup.replace(/</g, '\\u003c') }}

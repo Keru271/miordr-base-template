@@ -12,27 +12,30 @@ export async function GET() {
     const faviconUrl = theme?.favicon;
 
     if (faviconUrl) {
+      const apiBase = (process.env.NEXT_PUBLIC_API_URL || process.env.API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+      const resolvedUrl = faviconUrl.startsWith('/') ? `${apiBase}${faviconUrl}` : faviconUrl;
+
       // 1. Data URI (e.g. data:image/png;base64,... or data:image/svg+xml;base64,...)
-      if (faviconUrl.startsWith('data:')) {
-        const matches = faviconUrl.match(/^data:([^;]+);base64,(.+)$/);
+      if (resolvedUrl.startsWith('data:')) {
+        const matches = resolvedUrl.match(/^data:([^;]+);base64,(.+)$/);
         if (matches) {
           const contentType = matches[1];
           const buffer = Buffer.from(matches[2], 'base64');
           return new NextResponse(buffer, {
             headers: {
               'Content-Type': contentType,
-              'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+              'Cache-Control': 'public, max-age=60, must-revalidate',
             },
           });
         }
       }
 
-      // 2. HTTP/HTTPS URL
-      if (faviconUrl.startsWith('http://') || faviconUrl.startsWith('https://')) {
+      // 2. HTTP/HTTPS URL (including resolved relative /uploads/ paths)
+      if (resolvedUrl.startsWith('http://') || resolvedUrl.startsWith('https://')) {
         try {
           const controller = new AbortController();
-          const timeout = setTimeout(() => controller.abort(), 2500);
-          const res = await fetch(faviconUrl, { signal: controller.signal });
+          const timeout = setTimeout(() => controller.abort(), 3500);
+          const res = await fetch(resolvedUrl, { signal: controller.signal, cache: 'no-store' });
           clearTimeout(timeout);
 
           if (res.ok) {
@@ -41,7 +44,7 @@ export async function GET() {
             return new NextResponse(buffer, {
               headers: {
                 'Content-Type': contentType,
-                'Cache-Control': 'public, max-age=3600, stale-while-revalidate=86400',
+                'Cache-Control': 'public, max-age=60, must-revalidate',
               },
             });
           }
