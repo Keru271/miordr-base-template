@@ -6,8 +6,11 @@ import { ToastProvider } from '@/context/ToastContext';
 import { CartProvider } from '@/context/CartContext';
 import { WishlistProvider } from '@/context/WishlistContext';
 import { MenuProvider } from '@/context/MenuContext';
+import { Suspense } from 'react';
 import { StorefrontAiAssistant } from '@/components/ai/StorefrontAiAssistant';
 import { NotificationBannerAndModal } from '@/components/notifications/NotificationBannerAndModal';
+import { AnalyticsProvider } from '@/components/analytics/AnalyticsProvider';
+import { ConsentBanner } from '@/components/analytics/ConsentBanner';
 import { getTheme } from '@/lib/api/theme';
 import { getMenu } from '@/lib/api/catalog';
 
@@ -115,9 +118,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <CartProvider>
               <WishlistProvider>
                 <MenuProvider headerMenu={headerMenu} footerMenu={footerMenu} mobileMenu={mobileMenu}>
-                  <NotificationBannerAndModal theme={theme} />
-                  {children}
-                  <StorefrontAiAssistant theme={theme} />
+                  <Suspense fallback={null}>
+                    <AnalyticsProvider storeId={(theme as any)?.storeId || (theme as any)?.id || null} currency={theme.currency || 'USD'}>
+                      <NotificationBannerAndModal theme={theme} />
+                      {children}
+                      <StorefrontAiAssistant theme={theme} />
+                      <ConsentBanner />
+                    </AnalyticsProvider>
+                  </Suspense>
                 </MenuProvider>
               </WishlistProvider>
             </CartProvider>

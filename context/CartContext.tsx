@@ -2,6 +2,7 @@
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import type { Cart, CartItem } from '@/lib/api/types';
 import { getLocalCart, addToCart, removeFromCart, updateCartQuantity, clearCart } from '@/lib/api/cart';
+import { trackStorefrontEvent } from '@/components/analytics/AnalyticsProvider';
 
 interface CartContextValue {
   cart: Cart;
@@ -22,8 +23,20 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => { setCart(getLocalCart()); }, []);
 
-  const add = useCallback((item: Omit<CartItem, 'id'>) => { setCart(addToCart(item)); setIsOpen(true); }, []);
-  const remove = useCallback((itemId: string) => { setCart(removeFromCart(itemId)); }, []);
+  const add = useCallback((item: Omit<CartItem, 'id'>) => {
+    setCart(addToCart(item));
+    setIsOpen(true);
+    trackStorefrontEvent('add_to_cart', {
+      product_id: item.productId,
+      name: item.name,
+      price: item.price,
+      quantity: item.quantity,
+    });
+  }, []);
+  const remove = useCallback((itemId: string) => {
+    setCart(removeFromCart(itemId));
+    trackStorefrontEvent('remove_from_cart', { item_id: itemId });
+  }, []);
   const updateQty = useCallback((itemId: string, qty: number) => { setCart(updateCartQuantity(itemId, qty)); }, []);
   const clear = useCallback(() => { setCart(clearCart()); }, []);
 
