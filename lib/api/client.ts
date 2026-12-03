@@ -5,7 +5,7 @@
  */
 
 function getApiBase(): string {
-  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5001';
 }
 
 async function getStoreHeaders(): Promise<Record<string, string>> {
