@@ -23,8 +23,8 @@ const MOCK_ORDERS: MockOrder[] = [
     total: 184.0,
     itemCount: 2,
     items: [
-      { name: 'Pure Cashmere Sweater', image: 'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=200&q=80' },
-      { name: 'Silk Knit Scarf', image: 'https://images.unsplash.com/photo-1583511655857-d19b40a7a54e?w=200&q=80' },
+      { name: 'Pure Cashmere Sweater', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1523275335684-37898b6baf30.jpg' },
+      { name: 'Silk Knit Scarf', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1583511655857-d19b40a7a54e.jpg' },
     ],
   },
   {
@@ -34,7 +34,7 @@ const MOCK_ORDERS: MockOrder[] = [
     total: 64.5,
     itemCount: 1,
     items: [
-      { name: 'Handcrafted Ceramic Mug', image: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=200&q=80' },
+      { name: 'Handcrafted Ceramic Mug', image: 'https://d3np7brhs8m17p.cloudfront.net/assets/unsplash/photo-1517248135467-4c7edcad34c4.jpg' },
     ],
   },
 ];
