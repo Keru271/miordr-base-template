@@ -5,3 +5,6 @@ export * from './catalog';
 export * from './products';
 export * from './cart';
 export * from './wishlist';
+export * from './checkout';
+export * from './blog';
+export * from './customer';

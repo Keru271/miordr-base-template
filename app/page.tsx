@@ -14,7 +14,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function HomePage() {
-  const isRunway = config.activeTheme === 'runway' || process.env.NEXT_PUBLIC_THEME === 'runway';
+  const isRunway = config.activeTheme === 'runway' || config.activeTheme === 'clothing' || process.env.NEXT_PUBLIC_THEME === 'runway' || process.env.NEXT_PUBLIC_THEME === 'clothing';
   if (isRunway) {
     return <RunwaySection />;
   }

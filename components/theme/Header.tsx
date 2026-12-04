@@ -36,7 +36,7 @@ export default function Header() {
         <div className="sf-container h-full flex items-center justify-between gap-4">
           <Link href="/" className="flex items-center gap-2 shrink-0">
             {theme.logo ? (
-              <img src={theme.logo} alt={theme.storeName} className="h-8 w-auto object-contain" />
+              <img src={theme.logo} alt={theme.storeName} className="max-h-8 max-w-[140px] w-auto object-contain" />
             ) : (
               <div className="flex items-center gap-2">
                 <Store size={22} style={{ color: 'var(--sf-primary)' }} />

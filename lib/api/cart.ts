@@ -1,4 +1,5 @@
 import type { Cart, CartItem } from './types';
+import { healProductImageUrl } from '@/components/ui/SafeImage';
 
 const CART_KEY = 'omnistore_cart';
 
@@ -6,7 +7,15 @@ function getCart(): Cart {
   if (typeof window === 'undefined') return emptyCart();
   try {
     const stored = localStorage.getItem(CART_KEY);
-    return stored ? JSON.parse(stored) : emptyCart();
+    if (!stored) return emptyCart();
+    const parsed = JSON.parse(stored);
+    if (parsed && Array.isArray(parsed.items)) {
+      parsed.items = parsed.items.map((it: CartItem) => ({
+        ...it,
+        image: healProductImageUrl(it.image),
+      }));
+    }
+    return parsed;
   } catch { return emptyCart(); }
 }
 
@@ -27,12 +36,16 @@ export function getLocalCart(): Cart { return getCart(); }
 
 export function addToCart(item: Omit<CartItem, 'id'>): Cart {
   const cart = getCart();
+  const sanitizedItem = {
+    ...item,
+    image: healProductImageUrl(item.image),
+  };
   const existing = cart.items.find(i => i.productId === item.productId && i.variantId === item.variantId);
   let items: CartItem[];
   if (existing) {
     items = cart.items.map(i => i.productId === item.productId && i.variantId === item.variantId ? { ...i, quantity: i.quantity + item.quantity } : i);
   } else {
-    items = [...cart.items, { ...item, id: `${item.productId}-${item.variantId || 'default'}-${Date.now()}` }];
+    items = [...cart.items, { ...sanitizedItem, id: `${item.productId}-${item.variantId || 'default'}-${Date.now()}` }];
   }
   const updated = computeCart(items);
   saveCart(updated);

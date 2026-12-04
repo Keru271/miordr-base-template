@@ -1,5 +1,5 @@
 'use client';
-import Image from 'next/image';
+import SafeImage, { healProductImageUrl } from '@/components/ui/SafeImage';
 import { useState } from 'react';
 import { ShoppingCart, Heart, MessageSquare, CheckCircle2 } from 'lucide-react';
 import type { ThemeConfig, ProductDetail } from '@/lib/api/types';
@@ -89,7 +89,7 @@ export default function PDPView({ theme, product }: Props) {
             style={{ backgroundColor: 'var(--sf-surface)' }}
           >
             {product.thumbnail || product.images?.[0] ? (
-              <Image
+              <SafeImage
                 src={product.thumbnail || product.images[0]}
                 alt={product.name}
                 fill
@@ -178,7 +178,7 @@ export default function PDPView({ theme, product }: Props) {
                   name: product.name,
                   price: product.price,
                   quantity: qty,
-                  image: product.thumbnail || product.images?.[0],
+                  image: healProductImageUrl(product.thumbnail || product.images?.[0]),
                   slug: product.slug,
                 })
               }

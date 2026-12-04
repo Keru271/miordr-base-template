@@ -37,6 +37,19 @@ export interface ThemeConfig {
   customCss?: string | null;
   customJs?: string | null;
   reviewsEnabled?: boolean | null;
+  storefrontAiEnabled?: boolean | null;
+  headerAnnouncement?: string | null;
+  notificationBannerEnabled?: boolean | null;
+  notificationBannerType?: 'BANNER' | 'MODAL' | 'BOTH' | string | null;
+  notificationBannerTitle?: string | null;
+  notificationBannerMessage?: string | null;
+  notificationBannerButtonText?: string | null;
+  notificationBannerButtonLink?: string | null;
+  notificationBannerBadge?: string | null;
+  notificationBannerTheme?: string | null;
+  pickupEnabled?: boolean | null;
+  pickupAddress?: string | null;
+  pickupInstructions?: string | null;
 }
 
 export interface Product {
@@ -168,9 +181,13 @@ export interface BlogPost {
   excerpt?: string | null;
   content?: string | null;
   coverImage?: string | null;
+  featuredImage?: string | null;
   author?: string | null;
+  category?: string | null;
   publishedAt?: string | null;
-  tags?: string[];
+  status?: string;
+  tags?: string[] | string | null;
+  relatedProducts?: any[];
 }
 
 export interface ListResponse<T> {
@@ -184,4 +201,119 @@ export interface FilterFacetsResponse {
   categories: { id: string; name: string; count: number }[];
   priceRange: { min: number; max: number };
   brands: { id: string; name: string; count: number }[];
+}
+
+export interface FreeShippingIntelligence {
+  threshold: number;
+  amountNeeded: number;
+  unlocked: boolean;
+  progressPercent: number;
+  message: string;
+}
+
+export interface AvailableCoupon {
+  id: string;
+  code: string;
+  title: string;
+  discountType: string;
+  value: number;
+  minOrderAmount: number;
+  badge: string;
+  isApplicableNow: boolean;
+}
+
+export interface DealProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  compareAtPrice: number | null;
+  savingsAmount: number | null;
+  discountBadge: string;
+  image: string;
+  categoryName: string;
+  dealType: 'AUTOMATIC' | 'COUPON' | 'SPECIAL_OFFER';
+  couponCode?: string;
+}
+
+export interface RelevantProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  compareAtPrice: number | null;
+  image: string;
+  categoryName: string;
+  reason: string;
+}
+
+export interface CodInfo {
+  enabled: boolean;
+  eligible: boolean;
+  fee: number;
+  minLimit: number;
+  maxLimit: number;
+  reason?: string;
+}
+
+export interface CheckoutSummary {
+  subtotal: number;
+  discountSavings: number;
+  discountedSubtotal: number;
+  appliedCoupon: string | null;
+  appliedDiscountId?: string | null;
+  taxRate: number;
+  taxAmount: number;
+  shippingFee: number;
+  codFee?: number;
+  cod?: CodInfo;
+  grandTotal: number;
+  giftCardDeduction?: number;
+  appliedGiftCard?: string | null;
+  finalPayable?: number;
+  currency: string;
+  stockValid?: boolean;
+  stockMessage?: string;
+  freeShipping?: FreeShippingIntelligence;
+  availableCoupons?: AvailableCoupon[];
+  dealProducts?: DealProduct[];
+  relevantProducts?: RelevantProduct[];
+  estimatedDeliveryDate?: string;
+  totalSavings?: number;
+}
+
+export interface PaymentGatewaysConfig {
+  razorpay?: {
+    enabled: boolean;
+    isPrimary?: boolean;
+    keyId: string | null;
+    testMode: boolean;
+    supportedMethods: string[];
+    supportedCurrencies: string[];
+  };
+  paypal?: {
+    enabled: boolean;
+    isPrimary?: boolean;
+    clientId: string | null;
+    mode: string;
+    testMode: boolean;
+    supportedMethods: string[];
+    supportedCurrencies: string[];
+  };
+  cod?: {
+    enabled: boolean;
+    minOrderAmount: number;
+    maxOrderAmount: number;
+    fee: number;
+    supportedCountries: string[];
+  };
+}
+
+export interface PaymentMethodsResponse {
+  country: string;
+  currency: string;
+  isDomesticIndia: boolean;
+  primaryGateway?: string;
+  recommendedGateway: string;
+  gateways: PaymentGatewaysConfig;
 }

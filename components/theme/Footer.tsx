@@ -22,7 +22,7 @@ export default function Footer() {
           <div className="md:col-span-2">
             <div className="flex items-center gap-2 mb-3">
               {theme.logo ? (
-                <img src={theme.logo} alt={theme.storeName} className="h-7 w-auto object-contain" />
+                <img src={theme.logo} alt={theme.storeName} className="max-h-7 max-w-[120px] w-auto object-contain" />
               ) : (
                 <span className="text-base font-bold" style={{ color: 'var(--sf-text)', fontFamily: 'var(--sf-heading-font)' }}>
                   {theme.storeName || 'Store'}
