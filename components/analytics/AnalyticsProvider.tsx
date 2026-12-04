@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import { createMiordrClient, MiordrEventsClient, StorefrontEventName } from 'miordr-events-sdk';
+import { createMiordrClient, MiordrEventsClient, StorefrontEventName } from './events-client';
 
 const CONSENT_STORAGE_KEY = 'miordr_storefront_consent_v1';
 
