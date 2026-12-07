@@ -20,7 +20,10 @@ export interface ThemeConfig {
   activeTemplateSlug?: string | null;
   homeSectionsJson?: string | null;
   maintenanceMode?: boolean | null;
+  maintenanceTitle?: string | null;
   maintenanceMessage?: string | null;
+  maintenanceExpectedReturn?: string | null;
+  contactEmail?: string | null;
   seoSiteTitle?: string | null;
   seoMetaDescription?: string | null;
   seoOgTitle?: string | null;
