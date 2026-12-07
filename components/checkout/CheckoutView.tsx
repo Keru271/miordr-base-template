@@ -125,8 +125,15 @@ export default function CheckoutView({ theme }: Props) {
               image: item.image || undefined,
             })),
           });
-          if (mounted && session?.checkout_url) {
-            window.location.href = session.checkout_url;
+          if (mounted && (session?.checkout_url || session?.checkout_token)) {
+            const configuredCheckoutBase = (
+              process.env.NEXT_PUBLIC_CHECKOUT_URL || 'https://checkout-miordr.netlify.app'
+            ).replace(/\/$/, '');
+            const targetUrl =
+              session.checkout_url && !session.checkout_url.startsWith('http://localhost:')
+                ? session.checkout_url
+                : `${configuredCheckoutBase}/checkout/${session.checkout_token}`;
+            window.location.href = targetUrl;
           }
           return;
         }
