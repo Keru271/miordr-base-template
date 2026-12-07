@@ -105,3 +105,59 @@ export async function submitCheckoutPayment(payload: PlaceOrderPayload): Promise
 
   return res.json();
 }
+
+export interface UnifiedCheckoutConfig {
+  store_id: string;
+  store_slug: string;
+  checkout_enabled: boolean;
+  checkout_mode: 'HOSTED' | 'HEADLESS';
+  checkout_base_url: string;
+  allow_guest_checkout: boolean;
+  allow_cod: boolean;
+  allow_coupons: boolean;
+}
+
+export async function fetchUnifiedCheckoutConfig(): Promise<UnifiedCheckoutConfig> {
+  const res = await fetch(`${API_BASE}/api/v1/storefront/checkout-config`, {
+    headers: getHeaders(),
+    cache: 'no-store',
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.success === false) {
+    throw new Error(json?.error?.message || 'Failed to load checkout config');
+  }
+  return json.data;
+}
+
+export async function createUnifiedCheckoutSession(payload: {
+  cart_token?: string;
+  return_url?: string;
+  items?: Array<{
+    productId: string;
+    variantId?: string;
+    name: string;
+    price: number;
+    quantity: number;
+    sku?: string;
+    image?: string;
+  }>;
+}): Promise<{
+  checkout_token: string;
+  checkout_url: string;
+  mode: 'HOSTED' | 'HEADLESS';
+  status: string;
+  currency: string;
+  expires_at: string;
+}> {
+  const res = await fetch(`${API_BASE}/api/v1/storefront/checkout-sessions`, {
+    method: 'POST',
+    headers: getHeaders(),
+    body: JSON.stringify(payload),
+    cache: 'no-store',
+  });
+  const json = await res.json().catch(() => ({}));
+  if (!res.ok || json.success === false) {
+    throw new Error(json?.error?.message || 'Failed to create checkout session');
+  }
+  return json.data;
+}

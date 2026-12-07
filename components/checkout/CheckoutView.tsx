@@ -30,6 +30,8 @@ import {
   fetchCheckoutSummary,
   fetchPaymentMethods,
   submitCheckoutPayment,
+  fetchUnifiedCheckoutConfig,
+  createUnifiedCheckoutSession,
 } from '@/lib/api/checkout';
 
 interface Props {
@@ -92,6 +94,52 @@ export default function CheckoutView({ theme }: Props) {
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
+  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'headless'>('checking');
+
+  // Check store checkout mode (HOSTED vs HEADLESS) and redirect to centralized checkout in HOSTED mode
+  useEffect(() => {
+    if (!cart.items || cart.items.length === 0) {
+      setUnifiedState('headless');
+      return;
+    }
+    let mounted = true;
+    async function initUnifiedCheckout() {
+      try {
+        const cfg = await fetchUnifiedCheckoutConfig();
+        if (!mounted) return;
+        if (!cfg.checkout_enabled) {
+          setUnifiedState('disabled');
+          return;
+        }
+        if (cfg.checkout_mode === 'HOSTED') {
+          setUnifiedState('redirecting');
+          const session = await createUnifiedCheckoutSession({
+            return_url: typeof window !== 'undefined' ? window.location.origin : undefined,
+            items: cart.items.map((item) => ({
+              productId: item.productId,
+              variantId: item.variantId || undefined,
+              name: item.name,
+              price: item.price,
+              quantity: item.quantity,
+              sku: item.slug,
+              image: item.image || undefined,
+            })),
+          });
+          if (mounted && session?.checkout_url) {
+            window.location.href = session.checkout_url;
+          }
+          return;
+        }
+        setUnifiedState('headless');
+      } catch {
+        if (mounted) setUnifiedState('headless');
+      }
+    }
+    initUnifiedCheckout();
+    return () => {
+      mounted = false;
+    };
+  }, [cart.items]);
 
   // Load payment gateway configurations
   useEffect(() => {
@@ -238,6 +286,47 @@ export default function CheckoutView({ theme }: Props) {
       setIsSubmitting(false);
     }
   };
+
+  if (unifiedState === 'disabled') {
+    return (
+      <div className="sf-container py-24 text-center max-w-xl mx-auto px-4">
+        <div
+          className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center"
+          style={{ backgroundColor: 'var(--sf-surface-alt)', border: '1px solid var(--sf-border)' }}
+        >
+          <AlertCircle size={36} style={{ color: 'var(--sf-text-muted)' }} />
+        </div>
+        <h2 className="text-2xl font-bold mb-3" style={{ color: 'var(--sf-text)' }}>
+          Checkout is Currently Disabled
+        </h2>
+        <p className="text-sm mb-8" style={{ color: 'var(--sf-text-muted)' }}>
+          This store has temporarily paused new checkout sessions. Your cart items are safely saved.
+        </p>
+        <Link href="/cart" className="sf-btn-primary px-6 py-3 rounded-xl inline-flex items-center gap-2">
+          Return to Cart <ArrowRight size={16} />
+        </Link>
+      </div>
+    );
+  }
+
+  if (unifiedState === 'redirecting' && cart.items && cart.items.length > 0) {
+    return (
+      <div className="sf-container py-24 text-center max-w-xl mx-auto px-4">
+        <div
+          className="w-16 h-16 rounded-2xl mx-auto mb-5 flex items-center justify-center"
+          style={{ backgroundColor: 'var(--sf-surface-alt)', border: '1px solid var(--sf-border)' }}
+        >
+          <Lock size={28} className="animate-pulse" style={{ color: 'var(--sf-primary)' }} />
+        </div>
+        <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--sf-text)' }}>
+          Redirecting to miordr Secure Checkout...
+        </h2>
+        <p className="text-sm" style={{ color: 'var(--sf-text-muted)' }}>
+          Preparing your encrypted checkout session. Please wait a moment.
+        </p>
+      </div>
+    );
+  }
 
   // Empty cart view
   if (!cart.items || cart.items.length === 0) {
