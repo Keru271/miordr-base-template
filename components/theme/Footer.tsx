@@ -45,7 +45,20 @@ export default function Footer() {
             <h4 className="text-sm font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--sf-text)' }}>Info</h4>
             <ul className="space-y-2">
               {footerLinks.slice(0, 5).map(item => (
-                <li key={item.id}><Link href={item.url} className="text-sm hover:opacity-70" style={{ color: 'var(--sf-text-muted)' }}>{item.label}</Link></li>
+                <li key={item.id}>
+                  <Link href={item.url || '#'} className="text-sm hover:opacity-70" style={{ color: 'var(--sf-text-muted)' }}>{item.label}</Link>
+                  {'children' in item && Array.isArray(item.children) && item.children.length > 0 && (
+                    <ul className="pl-3 mt-1.5 space-y-1">
+                      {item.children.map((sub) => (
+                        <li key={sub.id}>
+                          <Link href={sub.url || '#'} className="text-xs hover:opacity-70" style={{ color: 'var(--sf-text-muted)' }}>
+                            {sub.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
               ))}
             </ul>
           </div>
