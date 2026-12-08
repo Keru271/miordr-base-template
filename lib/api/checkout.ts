@@ -112,9 +112,63 @@ export interface UnifiedCheckoutConfig {
   checkout_enabled: boolean;
   checkout_mode: 'HOSTED' | 'HEADLESS';
   checkout_base_url: string;
+  checkout_url?: string;
+  is_checkout_redirection?: boolean;
   allow_guest_checkout: boolean;
   allow_cod: boolean;
   allow_coupons: boolean;
+}
+
+const DEFAULT_CHECKOUT_CONFIG_SECRET = 'omnistore-checkout-config-key-2026';
+
+function decodeBase64Bytes(b64: string): Uint8Array {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+async function decryptCheckoutConfigPayload(
+  encrypted: string
+): Promise<{ checkout_url: string; is_checkout_redirection: boolean } | null> {
+  try {
+    const parts = encrypted.split('.');
+    if (parts.length !== 2 || typeof crypto === 'undefined' || !crypto.subtle) {
+      return null;
+    }
+    const [ivB64, combinedB64] = parts;
+    const iv = decodeBase64Bytes(ivB64);
+    const combined = decodeBase64Bytes(combinedB64);
+
+    const secret =
+      process.env.NEXT_PUBLIC_CHECKOUT_CONFIG_SECRET || DEFAULT_CHECKOUT_CONFIG_SECRET;
+    const keyHash = await crypto.subtle.digest(
+      'SHA-256',
+      new TextEncoder().encode(secret)
+    );
+    const cryptoKey = await crypto.subtle.importKey(
+      'raw',
+      keyHash,
+      { name: 'AES-GCM' },
+      false,
+      ['decrypt']
+    );
+
+    const decryptedBuf = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: new Uint8Array(iv) },
+      cryptoKey,
+      new Uint8Array(combined)
+    );
+    const parsed = JSON.parse(new TextDecoder().decode(decryptedBuf));
+    return {
+      checkout_url: String(parsed?.checkout_url || '').replace(/\/$/, ''),
+      is_checkout_redirection: Boolean(parsed?.is_checkout_redirection),
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function fetchUnifiedCheckoutConfig(): Promise<UnifiedCheckoutConfig> {
@@ -126,7 +180,21 @@ export async function fetchUnifiedCheckoutConfig(): Promise<UnifiedCheckoutConfi
   if (!res.ok || json.success === false) {
     throw new Error(json?.error?.message || 'Failed to load checkout config');
   }
-  return json.data;
+  const baseData: UnifiedCheckoutConfig = json.data || {};
+  if (typeof json.encrypted === 'string' && json.encrypted) {
+    const decrypted = await decryptCheckoutConfigPayload(json.encrypted);
+    if (decrypted) {
+      return {
+        ...baseData,
+        checkout_url: decrypted.checkout_url,
+        checkout_base_url: decrypted.checkout_url,
+        is_checkout_redirection: decrypted.is_checkout_redirection,
+        checkout_mode: decrypted.is_checkout_redirection ? 'HOSTED' : 'HEADLESS',
+        checkout_enabled: decrypted.is_checkout_redirection,
+      };
+    }
+  }
+  return baseData;
 }
 
 export async function createUnifiedCheckoutSession(payload: {

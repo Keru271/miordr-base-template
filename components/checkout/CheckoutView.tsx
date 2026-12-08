@@ -107,11 +107,10 @@ export default function CheckoutView({ theme }: Props) {
       try {
         const cfg = await fetchUnifiedCheckoutConfig();
         if (!mounted) return;
-        if (!cfg.checkout_enabled) {
-          setUnifiedState('disabled');
-          return;
-        }
-        if (cfg.checkout_mode === 'HOSTED') {
+        const shouldRedirect =
+          cfg.is_checkout_redirection ??
+          (cfg.checkout_enabled && cfg.checkout_mode === 'HOSTED');
+        if (shouldRedirect) {
           setUnifiedState('redirecting');
           const session = await createUnifiedCheckoutSession({
             return_url: typeof window !== 'undefined' ? window.location.origin : undefined,
@@ -127,12 +126,14 @@ export default function CheckoutView({ theme }: Props) {
           });
           if (mounted && (session?.checkout_url || session?.checkout_token)) {
             const configuredCheckoutBase = (
-              process.env.NEXT_PUBLIC_CHECKOUT_URL || 'https://checkout-miordr.netlify.app'
+              cfg.checkout_url ||
+              cfg.checkout_base_url ||
+              'https://checkout-miordr.netlify.app'
             ).replace(/\/$/, '');
             const targetUrl =
-              session.checkout_url && !session.checkout_url.startsWith('http://localhost:')
-                ? session.checkout_url
-                : `${configuredCheckoutBase}/checkout/${session.checkout_token}`;
+              session.checkout_token
+                ? `${configuredCheckoutBase}/checkout/${session.checkout_token}`
+                : session.checkout_url!;
             window.location.href = targetUrl;
           }
           return;
