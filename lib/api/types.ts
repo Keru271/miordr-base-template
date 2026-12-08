@@ -41,6 +41,7 @@ export interface ThemeConfig {
   customJs?: string | null;
   reviewsEnabled?: boolean | null;
   storefrontAiEnabled?: boolean | null;
+  serviceBookingsEnabled?: boolean | null;
   headerAnnouncement?: string | null;
   notificationBannerEnabled?: boolean | null;
   notificationBannerType?: 'BANNER' | 'MODAL' | 'BOTH' | string | null;

@@ -36,7 +36,13 @@ export default function Footer() {
           <div>
             <h4 className="text-sm font-semibold uppercase tracking-wider mb-3" style={{ color: 'var(--sf-text)' }}>Shop</h4>
             <ul className="space-y-2">
-              {[{ label: 'All Products', url: '/products' }, { label: 'Categories', url: '/categories' }, { label: 'Collections', url: '/collections' }, { label: 'New Arrivals', url: '/products?sort=newest' }, { label: 'Book a Service', url: '/bookings' }].map(l => (
+              {[
+                { label: 'All Products', url: '/products' },
+                { label: 'Categories', url: '/categories' },
+                { label: 'Collections', url: '/collections' },
+                { label: 'New Arrivals', url: '/products?sort=newest' },
+                ...(theme.serviceBookingsEnabled !== false ? [{ label: 'Book a Service', url: '/bookings' }] : []),
+              ].map(l => (
                 <li key={l.url}><Link href={l.url} className="text-sm hover:opacity-70" style={{ color: 'var(--sf-text-muted)' }}>{l.label}</Link></li>
               ))}
             </ul>

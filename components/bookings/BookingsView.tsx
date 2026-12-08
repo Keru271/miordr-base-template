@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { Calendar, Clock, CheckCircle2, ArrowRight, Sparkles } from 'lucide-react';
 import { createStorefrontBooking, type StorefrontBooking } from '@/lib/api/bookings';
+import { useTheme } from '@/components/shared/ThemeProvider';
 import type { Product } from '@/lib/api/types';
 
 interface Props {
@@ -17,6 +18,7 @@ const DEFAULT_SERVICES = [
 ];
 
 export default function BookingsView({ services = [] }: Props) {
+  const { theme } = useTheme();
   const [productId, setProductId] = useState(
     services[0]?.slug || services[0]?.id || DEFAULT_SERVICES[0].id
   );
@@ -82,7 +84,22 @@ export default function BookingsView({ services = [] }: Props) {
         </p>
       </div>
 
-      {confirmed ? (
+      {theme.serviceBookingsEnabled === false ? (
+        <div
+          className="rounded-2xl p-8 text-center space-y-4 border"
+          style={{ backgroundColor: 'var(--sf-surface)', borderColor: 'var(--sf-border)' }}
+        >
+          <h2 className="text-xl font-bold" style={{ color: 'var(--sf-text)' }}>
+            Service Bookings Unavailable
+          </h2>
+          <p className="text-sm" style={{ color: 'var(--sf-text-muted)' }}>
+            Online service appointment booking is currently disabled by this store.
+          </p>
+          <Link href="/products" className="sf-btn-primary px-5 py-2.5 rounded-xl inline-flex items-center gap-1.5 text-sm font-semibold">
+            Browse Products <ArrowRight size={15} />
+          </Link>
+        </div>
+      ) : confirmed ? (
         <div
           className="rounded-2xl p-8 text-center space-y-4 border"
           style={{ backgroundColor: 'var(--sf-surface)', borderColor: 'var(--sf-border)' }}
