@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import SafeImage from '@/components/ui/SafeImage';
 import type { ThemeConfig, BlogPost } from '@/lib/api/types';
+import { formatPrice } from '@/lib/currency';
 import { ArrowLeft, Calendar, User, Clock, Tag } from 'lucide-react';
 
 interface Props {
@@ -259,7 +260,7 @@ export default function BlogPostView({ theme, post }: Props) {
                   {prod.title}
                 </h4>
                 <p className="text-xs font-semibold mt-1" style={{ color: 'var(--sf-primary)' }}>
-                  {prod.price ? `₹${Number(prod.price).toLocaleString()}` : ''}
+                  {prod.price ? formatPrice(Number(prod.price), theme.currency || 'USD') : ''}
                 </p>
               </Link>
             ))}

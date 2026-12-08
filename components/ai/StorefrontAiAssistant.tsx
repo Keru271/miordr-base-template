@@ -61,8 +61,11 @@ export function StorefrontAiAssistant({ theme }: StorefrontAiProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const storeName = theme?.storeName || 'Store';
-  const currency = theme?.currency || 'INR';
-  const sym = currency === 'INR' ? '₹' : '$';
+  const currency = theme?.currency || 'USD';
+  const sym =
+    new Intl.NumberFormat('en-US', { style: 'currency', currency })
+      .formatToParts(0)
+      .find((p) => p.type === 'currency')?.value || currency;
 
   const defaultGreeting: ChatMessage = {
     id: 'welcome',

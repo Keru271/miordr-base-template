@@ -42,7 +42,7 @@ interface Props {
 export default function CheckoutView({ theme }: Props) {
   const router = useRouter();
   const { cart, clear, add, closeCart } = useCart();
-  const currency = theme.currency || 'INR';
+  const currency = theme.currency || 'USD';
 
   // Cart reservation countdown timer (14:59)
   const [timeLeft, setTimeLeft] = useState(899);

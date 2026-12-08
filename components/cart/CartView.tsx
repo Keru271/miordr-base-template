@@ -633,7 +633,7 @@ export default function CartView({ theme }: Props) {
               </div>
               <p className="text-[11px] opacity-90 leading-relaxed">
                 {isCodEligible
-                  ? `Pay cash upon receipt at doorstep with ₹${cod.fee} handling fee.`
+                  ? `Pay cash upon receipt at doorstep with ${formatPrice(cod.fee, currency)} handling fee.`
                   : cod.reason ||
                   `Available for orders between ${formatPrice(cod.minLimit, currency)} and ${formatPrice(cod.maxLimit, currency)}.`}
               </p>

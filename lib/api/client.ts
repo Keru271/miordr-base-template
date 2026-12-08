@@ -54,6 +54,7 @@ export async function apiFetch<T>(
 
   const res = await fetch(url, {
     ...options,
+    cache: options?.cache ?? 'no-store',
     headers: {
       ...storeHeaders,
       ...((options?.headers as Record<string, string>) || {}),
