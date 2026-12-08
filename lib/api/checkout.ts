@@ -10,6 +10,12 @@ function getHeaders(): Record<string, string> {
   };
   if (STORE_ID) h['x-store-id'] = STORE_ID;
   if (STORE_SLUG) h['x-store-slug'] = STORE_SLUG;
+  if (typeof window !== 'undefined') {
+    try {
+      const token = localStorage.getItem('sf_access_token');
+      if (token) h['Authorization'] = `Bearer ${token}`;
+    } catch {}
+  }
   return h;
 }
 

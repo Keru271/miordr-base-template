@@ -17,7 +17,10 @@ export default function LoginView() {
     setLoading(true);
     try {
       await loginCustomer(email.trim(), password);
-      router.push('/account');
+      const params =
+        typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+      const redirectTo = params?.get('redirect');
+      router.push(redirectTo && redirectTo.startsWith('/') ? redirectTo : '/account');
       router.refresh();
     } catch (err: any) {
       setError(err?.message || 'Invalid email or password');

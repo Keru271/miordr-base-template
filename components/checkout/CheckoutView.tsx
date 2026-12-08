@@ -33,6 +33,7 @@ import {
   fetchUnifiedCheckoutConfig,
   createUnifiedCheckoutSession,
 } from '@/lib/api/checkout';
+import { getCustomerToken } from '@/lib/api/customer';
 
 interface Props {
   theme: ThemeConfig;
@@ -94,7 +95,7 @@ export default function CheckoutView({ theme }: Props) {
   const [isLoadingSummary, setIsLoadingSummary] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'headless'>('checking');
+  const [unifiedState, setUnifiedState] = useState<'checking' | 'redirecting' | 'disabled' | 'auth_required' | 'headless'>('checking');
 
   // Check store checkout mode (HOSTED vs HEADLESS) and redirect to centralized checkout in HOSTED mode
   useEffect(() => {
@@ -107,6 +108,10 @@ export default function CheckoutView({ theme }: Props) {
       try {
         const cfg = await fetchUnifiedCheckoutConfig();
         if (!mounted) return;
+        if (cfg.allow_guest_checkout === false && !getCustomerToken()) {
+          setUnifiedState('auth_required');
+          return;
+        }
         const shouldRedirect =
           cfg.is_checkout_redirection ??
           (cfg.checkout_enabled && cfg.checkout_mode === 'HOSTED');
@@ -294,6 +299,37 @@ export default function CheckoutView({ theme }: Props) {
       setIsSubmitting(false);
     }
   };
+
+  if (unifiedState === 'auth_required') {
+    return (
+      <div className="sf-container py-24 text-center max-w-xl mx-auto px-4">
+        <div
+          className="w-20 h-20 rounded-3xl mx-auto mb-6 flex items-center justify-center"
+          style={{ backgroundColor: 'var(--sf-surface-alt)', border: '1px solid var(--sf-border)' }}
+        >
+          <Lock size={34} style={{ color: 'var(--sf-primary)' }} />
+        </div>
+        <h2 className="text-2xl font-bold mb-3" style={{ color: 'var(--sf-text)' }}>
+          Sign In Required to Checkout
+        </h2>
+        <p className="text-sm mb-8" style={{ color: 'var(--sf-text-muted)' }}>
+          Guest checkout is disabled for this store. Please sign in or create an account to complete your purchase. Your cart items are safely saved.
+        </p>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          <Link href="/auth/login?redirect=/checkout" className="sf-btn-primary px-6 py-3 rounded-xl inline-flex items-center gap-2">
+            Sign In to Continue <ArrowRight size={16} />
+          </Link>
+          <Link
+            href="/cart"
+            className="px-6 py-3 rounded-xl text-sm font-semibold border inline-flex items-center gap-2"
+            style={{ borderColor: 'var(--sf-border)', color: 'var(--sf-text)' }}
+          >
+            Back to Cart
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   if (unifiedState === 'disabled') {
     return (
