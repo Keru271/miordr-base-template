@@ -68,3 +68,30 @@ export async function submitProductReview(
   }
   return body;
 }
+
+export async function subscribeBackInStock(payload: {
+  productId: string;
+  productName: string;
+  productSku?: string | null;
+  productImage?: string | null;
+  productPrice?: number | null;
+  variantId?: string | null;
+  variantName?: string | null;
+  customerEmail: string;
+  storeId?: string | null;
+}): Promise<{ success?: boolean; alreadySubscribed?: boolean; message: string }> {
+  const apiBase = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
+  const res = await fetch(`${apiBase}/api/product-notifications`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(payload),
+  });
+
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    throw new Error(body.message || `Failed to subscribe: ${res.status}`);
+  }
+  return body;
+}

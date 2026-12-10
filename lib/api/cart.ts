@@ -36,6 +36,9 @@ export function getLocalCart(): Cart { return getCart(); }
 
 export function addToCart(item: Omit<CartItem, 'id'>): Cart {
   const cart = getCart();
+  if (!Number.isFinite(item.quantity) || item.quantity <= 0) {
+    return cart;
+  }
   const sanitizedItem = {
     ...item,
     image: healProductImageUrl(item.image),

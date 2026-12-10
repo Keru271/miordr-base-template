@@ -15,9 +15,17 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
   const { toggle, isWishlisted } = useWishlist();
   const wishlisted = isWishlisted(product.id);
   const hasDiscount = product.compareAtPrice && product.compareAtPrice > product.price;
+  const availableStock =
+    typeof product.stockQuantity === 'number'
+      ? product.stockQuantity
+      : product.inStock === false
+        ? 0
+        : undefined;
+  const isOutOfStock = product.inStock === false || (typeof availableStock === 'number' && availableStock <= 0);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
+    if (isOutOfStock) return;
     add({
       productId: product.id,
       name: product.name,
@@ -49,7 +57,13 @@ export default function ProductCard({ product, currency = 'USD' }: Props) {
           <Heart size={14} fill={wishlisted ? 'currentColor' : 'none'} />
         </button>
         <div className="absolute bottom-0 inset-x-0 p-3 opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
-          <button onClick={handleAddToCart} className="sf-btn-primary w-full text-xs py-2">Add to Cart</button>
+          <button
+            onClick={handleAddToCart}
+            disabled={isOutOfStock}
+            className="sf-btn-primary w-full text-xs py-2 disabled:opacity-60 disabled:cursor-not-allowed"
+          >
+            {isOutOfStock ? 'Out of Stock' : 'Add to Cart'}
+          </button>
         </div>
       </div>
       <div className="mt-3 px-1">
