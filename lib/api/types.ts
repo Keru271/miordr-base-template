@@ -54,6 +54,18 @@ export interface ThemeConfig {
   pickupEnabled?: boolean | null;
   pickupAddress?: string | null;
   pickupInstructions?: string | null;
+  footerStyle?: string | null;
+  footerCopyright?: string | null;
+  footerShowSocial?: boolean | null;
+  footerShowNewsletter?: boolean | null;
+  footerShowPaymentBadges?: boolean | null;
+  socialFacebook?: string | null;
+  socialInstagram?: string | null;
+  socialTwitter?: string | null;
+  socialLinkedin?: string | null;
+  socialYoutube?: string | null;
+  socialTiktok?: string | null;
+  socialPinterest?: string | null;
 }
 
 export interface Product {
