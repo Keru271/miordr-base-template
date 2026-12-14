@@ -8,7 +8,7 @@ import { useTheme } from '@/components/shared/ThemeProvider';
 
 export default function Header() {
   const { cart, openCart } = useCart();
-  const { headerMenu, openMobile, closeMobile, isMobileOpen } = useMenu();
+  const { headerMenu, mobileMenu, openMobile, closeMobile, isMobileOpen } = useMenu();
   const { theme } = useTheme();
   const [scrolled, setScrolled] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -27,6 +27,7 @@ export default function Header() {
   }, []);
 
   const navItems = headerMenu?.items || [];
+  const mobileNavItems = mobileMenu?.items && mobileMenu.items.length > 0 ? mobileMenu.items : navItems;
 
   return (
     <>
@@ -183,7 +184,7 @@ export default function Header() {
           <div className="absolute top-16 left-0 right-0 shadow-lg p-4 flex flex-col gap-2"
             style={{ backgroundColor: 'var(--sf-bg)', borderBottom: '1px solid var(--sf-border)' }}
             onClick={e => e.stopPropagation()}>
-            {(navItems.length > 0 ? navItems : [
+            {(mobileNavItems.length > 0 ? mobileNavItems : [
               { id: 'p', label: 'Products', url: '/products', target: '_self' as const, children: [] },
               { id: 'c', label: 'Categories', url: '/categories', target: '_self' as const, children: [] },
               { id: 'b', label: 'Blog', url: '/blog', target: '_self' as const, children: [] },
