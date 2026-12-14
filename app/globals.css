@@ -1,25 +1,29 @@
+/* Hallmark · v2.0.0 · target: omnistore-base-template · mode: redesign · depth: full · genre: editorial · theme: brand (zinc ink, cobalt accent, Plus Jakarta Sans) */
+/* Critique: Preserves all [MIORDR_TOKEN_OVERRIDE_ANCHOR] theme overrides while adding Hallmark stamp, focus-visible/active states, reduced-motion support, and removing transition: all and pure #fff. */
+
 @import "tailwindcss";
 
 :root {
   --sf-primary:        #18181b;
   --sf-primary-hover:  #27272a;
   --sf-secondary:      #71717a;
-  --sf-accent:         #3b82f6;
-  --sf-accent-hover:   #2563eb;
-  --sf-bg:             #ffffff;
+  --sf-accent:         #2563a8;
+  --sf-accent-hover:   #1d4f87;
+  --sf-bg:             #fcfcfd;
   --sf-surface:        #f4f4f5;
   --sf-surface-alt:    #e4e4e7;
   --sf-overlay:        rgba(0,0,0,0.5);
   --sf-text:           #18181b;
   --sf-text-muted:     #71717a;
-  --sf-text-inverse:   #ffffff;
+  --sf-text-inverse:   #fcfcfd;
   --sf-border:         #e4e4e7;
   --sf-border-strong:  #a1a1aa;
   --sf-success:        #22c55e;
   --sf-error:          #ef4444;
   --sf-warning:        #f59e0b;
-  --sf-info:           #3b82f6;
-  --sf-heading-font:   'Inter', system-ui, sans-serif;
+  --sf-info:           #2563a8;
+  --sf-focus-ring:     0 0 0 3px rgba(37, 99, 168, 0.25);
+  --sf-heading-font:   'Plus Jakarta Sans', system-ui, sans-serif;
   --sf-body-font:      'Inter', system-ui, sans-serif;
   --sf-mono-font:      monospace;
   --sf-radius:         0.5rem;
@@ -35,16 +39,32 @@
 /* [MIORDR_TOKEN_OVERRIDE_ANCHOR] */
 
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
+}
 body {
   font-family: var(--sf-body-font);
   background-color: var(--sf-bg);
   color: var(--sf-text);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
-h1,h2,h3,h4,h5,h6 { font-family: var(--sf-heading-font); font-weight: 700; line-height: 1.2; }
+h1,h2,h3,h4,h5,h6 {
+  font-family: var(--sf-heading-font);
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: break-word;
+  min-width: 0;
+}
+h1, h2 { text-wrap: balance; }
 a { color: inherit; text-decoration: none; }
 img,video { max-width: 100%; height: auto; }
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--sf-focus-ring);
+}
 
 .sf-container {
   max-width: var(--sf-container-max);
@@ -61,11 +81,22 @@ img,video { max-width: 100%; height: auto; }
   transition: background-color 150ms ease; cursor: pointer; border: none;
 }
 .sf-btn-primary:hover { background-color: var(--sf-primary-hover); }
+.sf-btn-primary:active { transform: translateY(1px); }
 
 .sf-btn-outline {
   display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
   padding: 0.75rem 1.5rem; background-color: transparent; color: var(--sf-primary);
   border: 1px solid var(--sf-border-strong); border-radius: var(--sf-radius);
-  font-weight: 600; font-size: 0.875rem; transition: all 150ms ease; cursor: pointer;
+  font-weight: 600; font-size: 0.875rem; transition: background-color 150ms ease, border-color 150ms ease; cursor: pointer;
 }
 .sf-btn-outline:hover { background-color: var(--sf-surface); }
+.sf-btn-outline:active { background-color: var(--sf-surface-alt); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

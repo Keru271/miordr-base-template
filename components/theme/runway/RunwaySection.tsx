@@ -36,7 +36,7 @@ export default function RunwaySection() {
       ? `<img src="${theme.logo}" alt="${theme.storeName || 'Store'}" style="max-height: 28px; width: auto; object-fit: contain;">`
       : `<span style="font-weight: 700; font-size: 18px; color: inherit;">${theme?.storeName || 'Store'}</span>`;
 
-    const dynamicHeader = `<header class="site-header shopify-section-group-header-group"><a href="/" class="brand" aria-label="Home">${brandHtml}</a><nav aria-label="Main navigation">${navItemsHtml}</nav><button id="open-bag" aria-label="Open styling bag"><svg width="22" height="24" viewBox="0 0 24 26" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M4 8h16l1 16H3L4 8zM8 8V6a4 4 0 0 1 8 0v2"/></svg><span data-cart-count>0</span></button></header>`;
+    const dynamicHeader = `<header class="site-header shopify-section-group-header-group"><a href="/" class="brand" aria-label="Home">${brandHtml}</a><nav aria-label="Main navigation">${navItemsHtml}</nav><button id="open-bag" aria-label="Open styling bag"><span>Bag</span> (<span data-cart-count>0</span>)</button></header>`;
 
     return RUNWAY_BODY_MARKUP.replace(/<header class="site-header[\s\S]*?<\/header>/, dynamicHeader);
   }, [headerMenu, theme]);
