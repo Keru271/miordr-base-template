@@ -17,6 +17,7 @@ export default function PDPView({ theme, product }: Props) {
   const { add } = useCart();
   const { toggle, isWishlisted } = useWishlist();
   const [qty, setQty] = useState(1);
+  const [activeImageIdx, setActiveImageIdx] = useState(0);
 
   // Review submission state
   const [showReviewForm, setShowReviewForm] = useState(false);
@@ -124,24 +125,55 @@ export default function PDPView({ theme, product }: Props) {
   return (
     <div className="sf-container py-10">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-        <div>
-          <div
-            className="relative aspect-square rounded-2xl overflow-hidden"
-            style={{ backgroundColor: 'var(--sf-surface)' }}
-          >
-            {product.thumbnail || product.images?.[0] ? (
-              <SafeImage
-                src={product.thumbnail || product.images[0]}
-                alt={product.name}
-                fill
-                className="object-cover"
-              />
-            ) : (
-              <div className="w-full h-full flex items-center justify-center">
-                <ShoppingCart size={64} style={{ color: 'var(--sf-border-strong)' }} />
-              </div>
-            )}
-          </div>
+        <div className="space-y-3">
+          {(() => {
+            const galleryImages = (
+              product.images && product.images.length > 0
+                ? product.images
+                : product.thumbnail
+                  ? [product.thumbnail]
+                  : []
+            ).slice(0, 5);
+            const mainImage = galleryImages[activeImageIdx] || galleryImages[0] || '';
+            return (
+              <>
+                <div
+                  className="relative aspect-square rounded-2xl overflow-hidden"
+                  style={{ backgroundColor: 'var(--sf-surface)' }}
+                >
+                  {mainImage ? (
+                    <SafeImage
+                      src={mainImage}
+                      alt={product.name}
+                      fill
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <ShoppingCart size={64} style={{ color: 'var(--sf-border-strong)' }} />
+                    </div>
+                  )}
+                </div>
+                {galleryImages.length > 1 && (
+                  <div className="grid grid-cols-5 gap-2">
+                    {galleryImages.map((img, idx) => (
+                      <button
+                        key={`${img}-${idx}`}
+                        type="button"
+                        onClick={() => setActiveImageIdx(idx)}
+                        className={`relative aspect-square rounded-xl overflow-hidden border-2 transition-all cursor-pointer ${
+                          idx === activeImageIdx ? 'border-current opacity-100' : 'border-transparent opacity-60 hover:opacity-90'
+                        }`}
+                        style={{ backgroundColor: 'var(--sf-surface)' }}
+                      >
+                        <SafeImage src={img} alt={`${product.name} ${idx + 1}`} fill className="object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
         <div className="flex flex-col gap-6">
           <div>
